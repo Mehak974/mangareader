@@ -32,6 +32,7 @@ Disallow: /history
 Disallow: /reader/
 Disallow: /series/
 Disallow: /manga/series/
+Disallow: /manga/*/
 
 Sitemap: ${siteUrl}/sitemap.xml
 Host: ${siteUrl}
