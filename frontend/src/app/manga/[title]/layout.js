@@ -1,10 +1,11 @@
 export const revalidate = 86400;
 
-import { buildMetadata, absoluteUrl, SITE_URL, mangaSchema, breadcrumbSchema, SITE_NAME } from "@/lib/seo";
+import { buildMetadata, absoluteUrl, SITE_URL, mangaSchema, breadcrumbSchema, SITE_NAME, isMangaOwnedByDomain } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { notFound } from "next/navigation";
 import { isBlockedManga } from "@/lib/dmcaBlacklist";
-import { prisma } from "@/lib/prisma";
+import { getMangaServerData } from "@/lib/mangaServer";
+import { isExplicitNSFW } from "@/utils/anilist";
 import { headers } from "next/headers";
 
 async function getRequestDomain() {
@@ -25,69 +26,7 @@ function formatTitle(slug) {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
-async function getMangaData(titleSlug) {
-  let m = null;
-  try {
-    const rows = await prisma.$queryRaw`
-      SELECT id, title, country, cover, description, status, rating, popularity, total_chapters
-      FROM manga 
-      WHERE id = ${titleSlug} 
-         OR LOWER(REGEXP_REPLACE(title, '[^a-zA-Z0-9]+', '-', 'g')) = ${titleSlug}
-      LIMIT 1
-    `;
-    if (Array.isArray(rows) && rows.length > 0) {
-      m = rows[0];
-    }
-  } catch { }
-
-  if (!m) {
-    try {
-      const dRows = await prisma.$queryRaw`
-        SELECT slug, title, chapter_count
-        FROM discovered_manga 
-        WHERE slug = ${titleSlug}
-        LIMIT 1
-      `;
-      if (Array.isArray(dRows) && dRows.length > 0) {
-        m = {
-          title: dRows[0].title,
-          total_chapters: dRows[0].chapter_count,
-        };
-      }
-    } catch { }
-  }
-
-  // 3. Fallback: Query AniList directly if country is unknown
-  if (!m?.country) {
-    try {
-      const cleanTitle = (m?.title || decodeURIComponent(titleSlug)).replace(/-/g, ' ');
-      const res = await fetch('https://graphql.anilist.co', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' },
-        body: JSON.stringify({
-          query: `query ($search: String) { Media(search: $search, type: MANGA) { id countryOfOrigin genres title { english romaji userPreferred } } }`,
-          variables: { search: cleanTitle }
-        }),
-        next: { revalidate: 86400 }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const media = data?.data?.Media;
-        if (media) {
-          m = {
-            ...(m || {}),
-            id: String(media.id),
-            title: m?.title || media.title?.english || media.title?.romaji || media.title?.userPreferred || cleanTitle,
-            country: media.countryOfOrigin,
-            genres: media.genres || []
-          };
-        }
-      }
-    } catch { }
-  }
-
-  return m;
-}
+const getMangaData = getMangaServerData;
 
 export async function generateMetadata({ params }) {
   const { title: titleSlug } = await params;
@@ -129,6 +68,17 @@ export async function generateMetadata({ params }) {
           ? `${m.description.replace(/<[^>]*>/g, '').slice(0, 140).trim()}... Read ${displayTitle} (${chDesc}) free online with high quality scans on ${siteName}.`
           : `Read ${displayTitle} manga online for free with high quality scans and full chapter list. Enjoy ${chDesc}, English translations, and daily updates on ${siteName}.`);
 
+  const isNsfw = isExplicitNSFW(
+    m?.genres || [],
+    `${displayTitle} ${decodeURIComponent(titleSlug).replace(/-/g, " ")}`,
+    { isAdult: Boolean(m?.is_adult) }
+  );
+
+  const isOwned = isMangaOwnedByDomain(titleSlug, domain, {
+    country: m?.country,
+    popularity: m?.popularity,
+  });
+
   return buildMetadata({
     title: pageTitle,
     description: metaDescription,
@@ -136,6 +86,7 @@ export async function generateMetadata({ params }) {
     type: "article",
     image: m?.cover,
     noIndex: isProtected,
+    noIndexFollow: !isProtected && !isOwned,
     domain,
   });
 }
