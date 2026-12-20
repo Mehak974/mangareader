@@ -9,18 +9,20 @@ export async function GET(request: NextRequest) {
     domain = 'mangaread.pro';
   } else if (host.includes('manireader.online') || host.includes('manireader.pro')) {
     domain = 'manireader.online';
+  } else if (host.includes('mangafire.pro')) {
+    domain = 'mangafire.pro';
   }
 
   const siteUrl = `https://${domain}`;
 
   const body = `User-agent: *
 Allow: /
+Allow: /_next/static/
 Allow: /api/og
 Disallow: /admin
+Disallow: /a/
 Disallow: /api
 Disallow: /api/auth
-Disallow: /_next
-Disallow: /static
 Disallow: /login
 Disallow: /signup
 Disallow: /settings
@@ -30,7 +32,6 @@ Disallow: /history
 Disallow: /reader/
 Disallow: /series/
 Disallow: /manga/series/
-Crawl-delay: 10
 
 Sitemap: ${siteUrl}/sitemap.xml
 Host: ${siteUrl}
