@@ -760,6 +760,12 @@ html[data-mami-geo="1"] .mobile-nav {
   bottom: 60px;
 }
 
+@media (max-width: 768px) {
+  .aads-sticky-wrap {
+    bottom: 58px !important;
+  }
+}
+
 .mobile-nav-inner {
   display: flex;
   justify-content: space-around

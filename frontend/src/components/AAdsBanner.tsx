@@ -12,12 +12,26 @@ function AAdsBannerInner() {
   const pathname = usePathname();
   const [key, setKey] = useState(0);
   const [isHidden, setIsHidden] = useState(false);
+  const [hostname, setHostname] = useState('');
+
+  useEffect(() => {
+    setHostname(window.location.hostname.toLowerCase());
+  }, []);
 
   useEffect(() => { setKey(k => k + 1); }, [pathname]);
 
-  if (!aadsUnitId || isHidden || pathname === '/aads' || pathname?.startsWith('/aads/')) return null;
+  if (!hostname || !aadsUnitId || isHidden || pathname === '/aads' || pathname?.startsWith('/aads/')) return null;
+  const cm = typeof document !== 'undefined' ? document.cookie.match(/(?:^|;\s*)user_country=([A-Za-z]{2})/) : null;
+  const ctry = cm ? cm[1].toUpperCase() : '';
+  if (ctry === 'ID' || ctry === 'PH' || ctry === 'MY') return null;
 
-  const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+  const isSisterDomain =
+    hostname.includes('mangaread.pro') ||
+    hostname.includes('manireader.online') ||
+    hostname.includes('manireader.pro') ||
+    hostname.includes('mangafire.pro');
+  if (!isSisterDomain) return null;
+
   let unitId = aadsUnitId || '2454751';
   let isTransparent = false;
 
@@ -43,6 +57,7 @@ function AAdsBannerInner() {
   return (
     <>
       <div
+        className="aads-sticky-wrap"
         style={{
           position: 'fixed',
           bottom: 0,
@@ -114,7 +129,7 @@ export default function AAdsBanner({ hideOnReader = false }: { hideOnReader?: bo
   const pathname = usePathname();
   const adMode = useAdMode();
 
-  const isReaderPage = pathname?.startsWith('/reader/');
+  const isReaderPage = pathname?.startsWith('/reader/') || /^\/(?:manga\/series|manga|series)\/[^/]+\/[^/]+/.test(pathname || '');
   if (hideOnReader && isReaderPage) return null;
   if (
     pathname === '/aads300' || pathname?.startsWith('/aads300/') ||
