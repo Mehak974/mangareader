@@ -477,6 +477,13 @@ export default function AdScriptLoader() {
       !h.includes('mangafire.pro');
     const PAUSE_CLEVERCORE = false;
     if (PAUSE_CLEVERCORE || !isMainDomain) return;
+    const m = document.cookie.match(/(?:^|;\s*)user_country=([A-Za-z]{2})/);
+    const country = m ? m[1].toUpperCase() : '';
+    if (country === 'ID' || country === 'PH' || country === 'MY') {
+      document.documentElement.dataset.mamiGeo = '1';
+    } else {
+      delete document.documentElement.dataset.mamiGeo;
+    }
     if (document.getElementById('CleverCoreLoader109120')) return;
 
     const c = document.createElement('script');

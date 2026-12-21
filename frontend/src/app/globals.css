@@ -756,6 +756,10 @@ body.incognito .incognito-bar {
   padding: 6px 0 max(6px, env(safe-area-inset-bottom))
 }
 
+html[data-mami-geo="1"] .mobile-nav {
+  bottom: 60px;
+}
+
 .mobile-nav-inner {
   display: flex;
   justify-content: space-around

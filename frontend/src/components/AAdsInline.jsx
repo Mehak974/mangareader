@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AADS_FLOAT_ENABLED, AD_CONFIG } from '@/lib/site-config';
 import { useAdMode } from '@/lib/useAdMode';
@@ -7,12 +8,35 @@ import { useAdMode } from '@/lib/useAdMode';
 const { aadsFloatUnitId } = AD_CONFIG;
 
 const UNIT_SRC = `//ad.a-ads.com/${aadsFloatUnitId}/?size=300x250&background_color=transparent`;
+const MAMI_COUNTRIES = new Set(['ID', 'PH', 'MY']);
+
+function getUserCountry() {
+  if (typeof document === 'undefined') return '';
+  const m = document.cookie.match(/(?:^|;\s*)user_country=([A-Za-z]{2})/);
+  return m ? m[1].toUpperCase() : '';
+}
 
 export default function AAdsInline({ force = false }) {
   const pathname = usePathname();
   const adMode = useAdMode();
+  const [hostname, setHostname] = useState('');
+  const [useMami, setUseMami] = useState(false);
 
-  const hostname = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+  useEffect(() => {
+    setHostname(window.location.hostname.toLowerCase());
+    setUseMami(MAMI_COUNTRIES.has(getUserCountry()));
+  }, [pathname]);
+
+  if (!hostname) return null;
+
+  if (useMami) {
+    return (
+      <div className="aads-inline">
+        <div className="clever-core-ads" />
+      </div>
+    );
+  }
+
   let floatId = '2457490';
   if (hostname.includes('mangaread.pro')) {
     floatId = '2458319';
@@ -24,8 +48,7 @@ export default function AAdsInline({ force = false }) {
   const unitSrc = `//ad.a-ads.com/${floatId}/?size=300x250&background_color=transparent`;
 
   if (!AADS_FLOAT_ENABLED || !floatId) return null;
-  const isAads300Page = pathname === '/aads300' || pathname?.startsWith('/aads300/') || pathname === '/mangaread-300' || pathname?.startsWith('/mangaread-300/');
-  if (!force && !isAads300Page && adMode !== 'inline') return null;
+  // Render 300x250 A-ADS on 100% of pages (unless Mami geo)
 
   return (
     <div className="aads-inline">
