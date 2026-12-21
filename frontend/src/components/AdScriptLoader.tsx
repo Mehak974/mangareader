@@ -11,6 +11,7 @@ interface DomainAdConfig {
   hilltopPop: string;
   adsterraPop: string;
   adsterraSocialBar: string;
+  adsterraSmartlink?: string;
 }
 
 const DOMAIN_ADS: Record<string, DomainAdConfig> = {
@@ -29,6 +30,12 @@ const DOMAIN_ADS: Record<string, DomainAdConfig> = {
     adsterraPop: 'https://abscloud.org/1/17fa2a0abb1619ea7086df42c7fa7d40',
     adsterraSocialBar: 'https://bauval.org/14/a4d5830ab740fb42a37d9777427ee81e',
   },
+  'mangafire.pro': {
+    hilltopPop: 'https://purple-text.com/bw3qVc0.PR3npavNbBmfVJJ/Z-Dq0Q3sNhzTEhyOOeTwAn1GLnTQcJ3/M/TcIH5EMKDdkB',
+    adsterraPop: 'https://abscloud.org/1/bafe7c3bd680370551f84a83fd3adb9f',
+    adsterraSocialBar: 'https://bauval.org/14/89764a70e45d0175b634e00125ea44ed',
+    adsterraSmartlink: 'https://araplhn.org/4/d7c4f867eed5f4a397fc1cb0c9a2d232',
+  },
 };
 
 function getActiveAdConfig(): DomainAdConfig {
@@ -44,10 +51,10 @@ function getActiveAdConfig(): DomainAdConfig {
 // ── Waterfall Schedule (Sequential 6-Stage Cycle) ───────────────────
 // Pop 1: Hilltop  -->  Pop 2: Adsterra  -->  Pop 3: Hilltop  -->  Pop 4: Adsterra  -->  Pop 5: Smartlink 1  -->  Pop 6: Smartlink 2
 const STAGE_INTERVAL_MS = 32 * 1000; // 32 seconds gap between stages
-const CYCLE_RESET_MS    = 90 * 60 * 1000; // 90-minute session reset (monetizes returning readers without session dilution)
+const CYCLE_RESET_MS = 90 * 60 * 1000; // 90-minute session reset (monetizes returning readers without session dilution)
 
 const STORAGE_LAST_POP = 'manga_waterfall_last_pop';
-const STORAGE_STAGE    = 'manga_waterfall_stage';
+const STORAGE_STAGE = 'manga_waterfall_stage';
 
 interface AdNetworkConfig {
   name: string;
@@ -62,9 +69,10 @@ const ADSTERRA_DIRECT_LINK_2 = 'https://auctionr.org/4/3f3d0bb9f886602d77c8c6f21
 const injectHilltop = (): HTMLScriptElement => {
   const s = document.createElement('script');
   (s as any).settings = {};
-  s.src = getActiveAdConfig().hilltopPop;
+  s.src = getActiveAdConfig().hilltopPop || '';
   s.async = true;
   s.referrerPolicy = 'no-referrer-when-downgrade';
+  s.setAttribute('data-pop-script', 'true');
   document.head.appendChild(s);
   return s;
 };
@@ -72,22 +80,47 @@ const injectHilltop = (): HTMLScriptElement => {
 const injectAdsterra = (): HTMLScriptElement => {
   const s = document.createElement('script');
   (s as any).settings = {};
-  s.src = getActiveAdConfig().adsterraPop;
+  s.src = getActiveAdConfig().adsterraPop || '';
   s.async = true;
   s.setAttribute('data-cfasync', 'false');
+  s.setAttribute('data-pop-script', 'true');
   s.referrerPolicy = 'no-referrer-when-downgrade';
   document.head.appendChild(s);
   return s;
 };
 
-const NETWORKS: AdNetworkConfig[] = [
-  { name: 'Hilltop',           type: 'script',     inject: injectHilltop },
-  { name: 'Adsterra',          type: 'script',     inject: injectAdsterra },
-  { name: 'Hilltop',           type: 'script',     inject: injectHilltop },
-  { name: 'Adsterra',          type: 'script',     inject: injectAdsterra },
+const injectUnifiedPop = (src: string): HTMLScriptElement => {
+  const s = document.createElement('script');
+  s.type = 'text/javascript';
+  s.src = src;
+  s.async = true;
+  s.setAttribute('data-cfasync', 'false');
+  s.setAttribute('data-pop-script', 'true');
+  document.head.appendChild(s);
+  return s;
+};
+
+const DEFAULT_NETWORKS: AdNetworkConfig[] = [
+  { name: 'Hilltop', type: 'script', inject: injectHilltop },
+  { name: 'Adsterra', type: 'script', inject: injectAdsterra },
+  { name: 'Hilltop', type: 'script', inject: injectHilltop },
+  { name: 'Adsterra', type: 'script', inject: injectAdsterra },
   { name: 'Adsterra Direct 1', type: 'directLink', url: ADSTERRA_DIRECT_LINK_1 },
   { name: 'Adsterra Direct 2', type: 'directLink', url: ADSTERRA_DIRECT_LINK_2 },
 ];
+
+function getActiveNetworks(): AdNetworkConfig[] {
+  const smartlink = getActiveAdConfig().adsterraSmartlink;
+  if (!smartlink) return DEFAULT_NETWORKS;
+  return [
+    { name: 'Hilltop', type: 'script', inject: injectHilltop },
+    { name: 'Adsterra', type: 'script', inject: injectAdsterra },
+    { name: 'Hilltop', type: 'script', inject: injectHilltop },
+    { name: 'Adsterra', type: 'script', inject: injectAdsterra },
+    { name: 'Adsterra Direct 1', type: 'directLink', url: smartlink },
+    { name: 'Adsterra Direct 2', type: 'directLink', url: smartlink },
+  ];
+}
 
 let activeNode: HTMLScriptElement | null = null;
 let currentStageLocked = false;
@@ -162,13 +195,16 @@ function purgeCurrentNetworkArtifacts() {
   for (const item of capturedListeners) {
     try {
       item.target.removeEventListener(item.type, item.listener, item.options);
-    } catch {}
+    } catch { }
   }
   capturedListeners = [];
 
   // 2. Remove all ad network script tags from document head and body
   if (typeof document !== 'undefined') {
     const selectors = [
+      'script[data-pop-script="true"]',
+      'script[src*="recidemelian"]',
+      'script[src*="epitaphzoner"]',
       'script[src*="purple-text"]',
       'script[src*="untimely-promotion"]',
       'script[src*="quizzical-topic"]',
@@ -177,19 +213,23 @@ function purgeCurrentNetworkArtifacts() {
       'script[src*="abscloud.org"]',
     ];
     document.querySelectorAll(selectors.join(',')).forEach((el) => {
-      try { el.remove(); } catch {}
+      try { el.remove(); } catch { }
     });
   }
 }
 
 // ── Network Caller Signature Verification ───────────────────────────
 // Verifies that the script calling window.open actually belongs to the active stage
-function isCallerMatchingStage(targetStage: number, url: string, stack: string): boolean {
-  const target = NETWORKS[targetStage]?.name;
+function isCallerMatchingStage(networks: AdNetworkConfig[], targetStage: number, url: string, stack: string): boolean {
+  const target = networks[targetStage]?.name;
   if (!target) return false;
 
   const urlStr = (url || '').toLowerCase();
   const stackStr = (stack || '').toLowerCase();
+
+  if (target === 'UnifiedPop') {
+    return true;
+  }
 
   if (target === 'Hilltop') {
     // If it clearly belongs to Adsterra popunder, reject it
@@ -238,11 +278,12 @@ function installAntiHijackGuard(onPopFired: () => void) {
       currentStageLocked = false;
     }
 
+    const networks = getActiveNetworks();
     const currentStage = Number(localStorage.getItem(STORAGE_STAGE) || 0);
 
     // 2. HARD LOCK: If all networks have completed for this 24-hour cycle, BLOCK EVERYTHING!
-    if (currentStage >= NETWORKS.length) {
-      console.warn(`[AdGuard] Blocked popunder: All ${NETWORKS.length} networks already completed for this 24-hour cycle`);
+    if (currentStage >= networks.length) {
+      console.warn(`[AdGuard] Blocked popunder: All ${networks.length} networks already completed for this 24-hour cycle`);
       return null;
     }
 
@@ -264,14 +305,14 @@ function installAntiHijackGuard(onPopFired: () => void) {
     }
 
     // 4. Verify that this call actually belongs to the active network (blocks Hilltop 60s ghost timers)
-    if (!isCallerMatchingStage(currentStage, openedUrl, callStack)) {
-      console.warn(`[AdGuard] Blocked rogue ghost popunder from a previous network. Expected: ${NETWORKS[currentStage]?.name}`);
+    if (!isCallerMatchingStage(networks, currentStage, openedUrl, callStack)) {
+      console.warn(`[AdGuard] Blocked rogue ghost popunder from a previous network. Expected: ${networks[currentStage]?.name}`);
       return null;
     }
 
     // Allowed pop: Let it open and lock the stage
     currentStageLocked = true;
-    console.log(`[AdGuard] Authorized popunder opened for Stage ${currentStage + 1}/${NETWORKS.length} (${NETWORKS[currentStage]?.name}). Advancing waterfall.`);
+    console.log(`[AdGuard] Authorized popunder opened for Stage ${currentStage + 1}/${networks.length} (${networks[currentStage]?.name}). Advancing waterfall.`);
     onPopFired();
     return originalOpen.apply(window, args as any);
   };
@@ -287,13 +328,13 @@ export default function AdScriptLoader() {
     // 1. Block ads on excluded routes
     if (EXCLUDED_PATHS.some((p) => pathname.startsWith(p))) {
       if (activeNode) {
-        try { activeNode.remove(); } catch {}
+        try { activeNode.remove(); } catch { }
         activeNode = null;
       }
       detachDirectLinkListener();
       const sb = document.querySelector('script[data-socialbar="true"], script[src*="815491afa1ed9cdee8235b34c6f2cf6b"], script[src*="bauval.org"]');
       if (sb) {
-        try { sb.remove(); } catch {}
+        try { sb.remove(); } catch { }
       }
       return;
     }
@@ -305,10 +346,10 @@ export default function AdScriptLoader() {
         // Clean up previous Social Bar script tag and any leftover iframe containers
         const oldSb = document.querySelector('script[data-socialbar="true"], script[src*="815491afa1ed9cdee8235b34c6f2cf6b"], script[src*="bauval.org"]');
         if (oldSb) {
-          try { oldSb.remove(); } catch {}
+          try { oldSb.remove(); } catch { }
         }
         document.querySelectorAll('iframe[src*="profitableratecpmnetwork"], iframe[src*="bauval.org"]').forEach((el) => {
-          try { el.remove(); } catch {}
+          try { el.remove(); } catch { }
         });
 
         const sb = document.createElement('script');
@@ -322,24 +363,26 @@ export default function AdScriptLoader() {
     }
 
 
+    const networks = getActiveNetworks();
+
     const scheduleInject = (delayMs: number, targetStage: number) => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
-      while (targetStage < NETWORKS.length && failedStages.has(targetStage)) {
+      while (targetStage < networks.length && failedStages.has(targetStage)) {
         targetStage++;
       }
-      if (targetStage >= NETWORKS.length) return;
+      if (targetStage >= networks.length) return;
 
       timeoutRef.current = setTimeout(() => {
         // Unlock guard for this specific network's turn
         currentStageLocked = false;
 
-        while (targetStage < NETWORKS.length && failedStages.has(targetStage)) {
+        while (targetStage < networks.length && failedStages.has(targetStage)) {
           targetStage++;
         }
-        if (targetStage >= NETWORKS.length) return;
+        if (targetStage >= networks.length) return;
 
-        const network = NETWORKS[targetStage];
+        const network = networks[targetStage];
         if (!network) return;
 
         if (network.type === 'script' && network.inject && !activeNode) {
@@ -351,7 +394,7 @@ export default function AdScriptLoader() {
             activeNode = null;
             const nextStage = targetStage + 1;
             localStorage.setItem(STORAGE_STAGE, nextStage.toString());
-            if (nextStage < NETWORKS.length) {
+            if (nextStage < networks.length) {
               scheduleInject(500, nextStage);
             }
           };
@@ -375,7 +418,7 @@ export default function AdScriptLoader() {
       activeNode = null;
 
       // Automatically queue the next network after the 75s interval
-      if (nextStage < NETWORKS.length) {
+      if (nextStage < networks.length) {
         scheduleInject(STAGE_INTERVAL_MS, nextStage);
       }
     });
@@ -392,12 +435,12 @@ export default function AdScriptLoader() {
     }
 
     // Skip any stages that failed or were blocked by client/adblocker
-    while (stage < NETWORKS.length && failedStages.has(stage)) {
+    while (stage < networks.length && failedStages.has(stage)) {
       stage++;
     }
 
     // If we've completed or skipped all networks in the waterfall, stop!
-    if (stage >= NETWORKS.length) {
+    if (stage >= networks.length) {
       return;
     }
 
@@ -421,6 +464,38 @@ export default function AdScriptLoader() {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       detachDirectLinkListener();
     };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (EXCLUDED_PATHS.some((p) => pathname?.startsWith(p))) return;
+    const h = window.location.hostname.toLowerCase();
+    const isMainDomain =
+      !h.includes('mangaread.pro') &&
+      !h.includes('manireader.online') &&
+      !h.includes('manireader.pro') &&
+      !h.includes('mangafire.pro');
+    const PAUSE_CLEVERCORE = false;
+    if (PAUSE_CLEVERCORE || !isMainDomain) return;
+    if (document.getElementById('CleverCoreLoader109120')) return;
+
+    const c = document.createElement('script');
+    const f = window.frameElement;
+    c.id = 'CleverCoreLoader109120';
+    c.src = 'https://scripts.cleverwebserver.com/f66c1a87a8db2cb584b4e06e93a84ce3.js';
+    c.async = true;
+    c.type = 'text/javascript';
+    c.setAttribute('data-cfasync', 'false');
+    c.setAttribute('data-target', window.name || (f && f.getAttribute('id')) || '');
+    c.setAttribute('data-callback', 'put-your-callback-function-here');
+    c.setAttribute('data-callback-url-click', 'put-your-click-macro-here');
+    c.setAttribute('data-callback-url-view', 'put-your-view-macro-here');
+    const anchor = document.getElementsByTagName('script')[0];
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(c, anchor);
+    } else {
+      (document.head || document.body).appendChild(c);
+    }
   }, [pathname]);
 
   return null;
