@@ -1519,33 +1519,20 @@ export default function MangaDetail({ params, initialManga = null, initialChapte
           {(() => {
             const slugKey = manga?.slug || slugify(manga?.title || "");
             const customMeta = seriesMeta?.[slugKey];
-            if (!customMeta?.review) return null;
-            const names = ["KuroNeko99", "SoraReads", "Mina_chan", "RenjiK", "HanaB", "TaroM", "YukiSenpai", "Kai_07"];
-            const hash = slugKey.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-            const reviewer = names[hash % names.length];
-            const extraComments = (customMeta.faq || []).slice(0, 2);
+            let initialReview = null;
+            if (customMeta?.review) {
+              const names = ["KuroNeko99", "SoraReads", "Mina_chan", "RenjiK", "HanaB", "TaroM", "YukiSenpai", "Kai_07"];
+              const hash = slugKey.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+              initialReview = { author: names[hash % names.length], body: customMeta.review };
+            }
             return (
-              <div
-                style={{
-                  marginBottom: "16px",
-                  padding: "14px 16px",
-                  borderRadius: "10px",
-                  background: "rgba(255, 255, 255, 0.03)",
-                  border: "1px solid rgba(255, 255, 255, 0.07)",
-                  fontSize: "13px",
-                  lineHeight: 1.6,
-                }}
-              >
-                <div style={{ fontWeight: 700, color: "var(--text, #f4f4f5)", marginBottom: "6px" }}>
-                  Reader Review · <span style={{ color: "var(--accent, #a78bfa)", fontWeight: 600 }}>{reviewer}</span>
-                </div>
-                <p style={{ color: "var(--text2, #a1a1aa)", whiteSpace: "pre-line", marginBottom: 0 }}>
-                  {customMeta.review}
-                </p>
-              </div>
+              <CommentSection
+                mangaId={mangaId}
+                active={activeTab === 'discussion'}
+                initialReview={initialReview}
+              />
             );
           })()}
-          <CommentSection mangaId={mangaId} active={activeTab === 'discussion'} />
         </div>
 
 

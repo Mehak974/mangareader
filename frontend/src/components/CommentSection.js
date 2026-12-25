@@ -23,7 +23,7 @@ function timeAgo(d) {
  * Reads/writes /api/comments. Posting requires auth; the section prompts a
  * guest to sign in via the existing sheet.
  */
-export default function CommentSection({ mangaId, articleId, active = true }) {
+export default function CommentSection({ mangaId, articleId, active = true, initialReview = null }) {
   const { isLoggedIn, user, setSigninSheetOpen } = useApp();
   const isMod = user?.role === "EDITOR" || user?.role === "ADMIN";
 
@@ -166,10 +166,12 @@ export default function CommentSection({ mangaId, articleId, active = true }) {
     </div>
   );
 
+  const displayTotal = total + (initialReview ? 1 : 0);
+
   return (
     <section className="cmt-section" aria-label="Discussion">
       <h3 className="cmt-title">
-        Discussion <span className="cmt-count">({total})</span>
+        Discussion <span className="cmt-count">({displayTotal})</span>
       </h3>
 
       {isLoggedIn ? (
@@ -204,10 +206,24 @@ export default function CommentSection({ mangaId, articleId, active = true }) {
 
       {loading ? (
         <p className="cmt-empty">Loading discussion…</p>
-      ) : comments.length === 0 ? (
+      ) : comments.length === 0 && !initialReview ? (
         <p className="cmt-empty">No comments yet. Be the first to share your thoughts.</p>
       ) : (
-        <div className="cmt-list">{comments.map((c) => renderComment(c))}</div>
+        <div className="cmt-list">
+          {initialReview && (
+            <div className="cmt-item">
+              <div className="cmt-avatar">{(initialReview.author || "R").charAt(0).toUpperCase()}</div>
+              <div className="cmt-main">
+                <div className="cmt-head">
+                  <span className="cmt-author">{initialReview.author}</span>
+                  <span className="cmt-time">Reader Review</span>
+                </div>
+                <p className="cmt-body">{initialReview.body}</p>
+              </div>
+            </div>
+          )}
+          {comments.map((c) => renderComment(c))}
+        </div>
       )}
     </section>
   );
