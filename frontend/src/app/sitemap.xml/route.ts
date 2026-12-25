@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
   try {
     const articles = await withTimeout(
       prisma.article.findMany({
-        where: { status: { in: ['PUBLISHED', 'PUBLISHED_FIXED'] } },
+        where: { status: 'PUBLISHED_FIXED' },
         select: { slug: true, updatedAt: true },
         orderBy: { updatedAt: 'desc' },
       }),

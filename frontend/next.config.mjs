@@ -42,6 +42,10 @@ const nextConfig = {
   // Performance
   poweredByHeader: false,
 
+  // Always emit <title>, <meta name="description">, <meta name="robots">, and <link rel="canonical">
+  // inside <head> for every visitor/bot so Cloudflare never caches streamed headless HTML.
+  htmlLimitedBots: /.*/,
+
   async redirects() {
     return [
       {
