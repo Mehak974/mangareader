@@ -1,13 +1,18 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, getServerSiteIdentity } from "@/lib/seo";
 import LegalNav from "@/components/LegalNav";
 
-export const metadata = buildMetadata({
-  title: "Privacy Policy",
-  description: "Read how MangaReader.pro protects your data. A reader-first platform respecting your privacy.",
-  path: "/privacy",
-});
+export async function generateMetadata() {
+  const { domain, siteName } = await getServerSiteIdentity();
+  return buildMetadata({
+    title: "Privacy Policy",
+    description: `Read how ${siteName} (${domain}) protects your data. A reader-first platform respecting your privacy.`,
+    path: "/privacy",
+    domain,
+  });
+}
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { domain, siteName } = await getServerSiteIdentity();
   return (
     <div className="legal-page">
       <div className="legal-container">
@@ -18,7 +23,7 @@ export default function PrivacyPage() {
         <section>
           <h2>1. A Reader-First Approach to Privacy</h2>
           <p>
-            Hi, I built MangaReader.pro because I love manhwa and manga, and I hate how modern websites harvest your data just to show you annoying pop-up ads. Because this platform is built by a reader for readers, your privacy is treated with the utmost respect. I only collect the absolute minimum data required to make features like reading history and bookmarks work.
+            Hi, I built {domain} ({siteName}) because I love manhwa and manga, and I hate how modern websites harvest your data just to show you annoying pop-up ads. Because this platform is built by a reader for readers, your privacy is treated with the utmost respect. I only collect the absolute minimum data required to make features like reading history and bookmarks work.
           </p>
         </section>
 

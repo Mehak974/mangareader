@@ -1,16 +1,24 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import NewsletterForm from "@/components/NewsletterForm";
+import { getClientDomainBrand } from "@/lib/site-config";
 
 export default function Footer() {
+  const [brand, setBrand] = useState({ name: "MangaReader", prefix: "manga", accent: "reader" });
+
+  useEffect(() => {
+    setBrand(getClientDomainBrand());
+  }, []);
+
   return (
     <footer className="footer">
       <div className="footer-grid">
         <div>
-          <div className="logo" style={{ cursor: "default", margin: 0 }}>
-            manga <span>reader</span>
+          <div className="logo" style={{ cursor: "default", margin: 0 }} suppressHydrationWarning>
+            {`${brand.prefix} `}
+            <span>{brand.accent}</span>
           </div>
           <p className="footer-tag">
             A cleaner corner of the internet for people who actually read manga.
@@ -36,35 +44,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Official Mirrors cross-linking for SEO authority transfer & backup discovery */}
-      <div
-        style={{
-          margin: "20px 0 12px",
-          padding: "10px 16px",
-          background: "rgba(255, 255, 255, 0.03)",
-          borderRadius: "8px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexWrap: "wrap",
-          gap: "14px",
-          fontSize: "12px",
-          color: "var(--text3, #888)",
-          border: "1px solid rgba(255, 255, 255, 0.06)",
-        }}
-      >
-        <span style={{ fontWeight: 600, color: "var(--text2, #bbb)" }}>🌐 Official Mirrors:</span>
-        <a href="https://mangareader.pro" style={{ color: "#a855f7", textDecoration: "none", fontWeight: 500 }} title="MangaReader Primary Hub">
-          MangaReader.pro
-        </a>
-        <span>•</span>
-        <a href="https://manireader.online" style={{ color: "#f97316", textDecoration: "none", fontWeight: 500 }} title="ManiReader Discovery Mirror">
-          ManiReader.online
-        </a>
-      </div>
-
       <div className="footer-bottom">
-        <span>© 2026 MangaReader.</span>
+        <span>© 2026 {brand.name}.</span>
         <span className="footer-bottom-links">
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>

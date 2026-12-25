@@ -82,14 +82,9 @@ export function middleware(request) {
     return NextResponse.redirect(buildRedirectUrl("/browse"), { status: 301 });
   }
 
-  // ── Blocked / DMCA protected titles: return 404 page for /manga/:slug ─────
-  const mangaMatch = pathname.match(/^\/manga\/([^/]+)\/?$/);
+  // ── Blocked / DMCA protected titles: return 404 page for /manga/:slug (and /:chapter) ─────
+  const mangaMatch = pathname.match(/^\/manga\/(?!series\/)([^/]+)(?:\/[^/]+)?\/?$/);
   if (mangaMatch && isBlockedManga(mangaMatch[1])) {
-    return NextResponse.rewrite(new URL("/not-found", request.url), { status: 404 });
-  }
-
-  // ── Bare /reader/:id without ?url= query parameter: return 404 ─────
-  if (pathname.startsWith("/reader/") && !request.nextUrl.searchParams.get("url")) {
     return NextResponse.rewrite(new URL("/not-found", request.url), { status: 404 });
   }
 
@@ -134,6 +129,14 @@ export function middleware(request) {
     'https://*.abscloud.org',
     'https://bauval.org',
     'https://*.bauval.org',
+    'https://pv.recidemelian.com',
+    'https://*.recidemelian.com',
+    'https://gw.epitaphzoner.com',
+    'https://*.epitaphzoner.com',
+    'https://scripts.cleverwebserver.com',
+    'https://*.cleverwebserver.com',
+    'https://*.clvrads.com',
+    'https://*.cleveradvertising.com',
   ];
 
   const cspHeader = `
@@ -180,16 +183,17 @@ export function middleware(request) {
     });
   }
 
-   // Prevent search engines from indexing reader and protected/unindexed series pages.
-   if (
-     pathname.startsWith("/reader/") ||
-     pathname.startsWith("/manga/series/") ||
-     pathname.startsWith("/series/")
-   ) {
-     response.headers.set("X-Robots-Tag", "noindex, nofollow, noimageindex");
-   }
+  // Prevent search engines from indexing reader and protected/unindexed series pages.
+  if (
+    pathname.startsWith("/reader/") ||
+    pathname.startsWith("/manga/series/") ||
+    pathname.startsWith("/series/") ||
+    /^\/manga\/[^/]+\/[^/]+/.test(pathname)
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noimageindex");
+  }
 
-   return response;
+  return response;
 }
 
 export const config = {

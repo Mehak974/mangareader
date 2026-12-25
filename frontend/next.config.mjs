@@ -42,6 +42,26 @@ const nextConfig = {
   // Performance
   poweredByHeader: false,
 
+  async redirects() {
+    return [
+      {
+        source: "/blog/best-isekai-manga",
+        destination: "/blog/best-isekai-manga-transported-to-another-world-and-loving-every-minute",
+        permanent: true,
+      },
+      {
+        source: "/blog/best-isekai-manhwa",
+        destination: "/blog/best-isekai-manhwa-korean-isekai-that-outgrew-the-genre",
+        permanent: true,
+      },
+      {
+        source: "/blog/best-martial-arts-manga",
+        destination: "/blog/best-martial-arts-manga-the-art-of-combat-on-the-page",
+        permanent: true,
+      },
+    ];
+  },
+
   experimental: {
     optimizeCss: true,
     optimizePackageImports: ['lucide-react', 'react-hot-toast', '@use-gesture/react', 'react-markdown', 'remark-gfm', 'rehype-sanitize'],

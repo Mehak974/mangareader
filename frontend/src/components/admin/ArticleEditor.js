@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const CONTENT_TYPES = ["BLOG", "REVIEW", "GUIDE", "RECOMMENDATION", "EDITORIAL", "NEWS"];
-const STATUSES = ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"];
+const STATUSES = ["DRAFT", "SCHEDULED", "PUBLISHED", "PUBLISHED_FIXED", "ARCHIVED"];
 
 /**
  * Create/edit form for editorial articles. `initial` is null for new posts or a

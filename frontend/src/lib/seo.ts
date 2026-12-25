@@ -44,15 +44,102 @@ export type BuildMetadataInput = {
   image?: string;
   /** When true, instruct crawlers not to index the page. */
   noIndex?: boolean;
+  /** When true (and noIndex is false), emit noindex, follow for cross-domain dedup. */
+  noIndexFollow?: boolean;
   /** Request host domain for multi-domain canonical and SEO shielding */
   domain?: string;
 };
+
+export const SISTER_DOMAINS = [
+  "mangaread.pro",
+  "manireader.online",
+  "mangafire.pro",
+] as const;
+
+export function normalizeSiteDomain(host?: string | null): string {
+  const h = String(host || "").toLowerCase();
+  if (h.includes("mangafire.pro")) return "mangafire.pro";
+  if (h.includes("mangaread.pro")) return "mangaread.pro";
+  if (h.includes("manireader.online") || h.includes("manireader.pro")) return "manireader.online";
+  return "mangareader.pro";
+}
+
+function slugBucket(slug: string, mod = 100): number {
+  let hash = 2166136261;
+  for (let i = 0; i < slug.length; i++) {
+    hash ^= slug.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % mod;
+}
+
+/** 60% of blogs belong to mangareader.pro; remaining 40% split equally across the 3 sisters. */
+export function getBlogOwnerDomain(slug: string): string {
+  const clean = String(slug || "").toLowerCase().trim();
+  if (!clean) return "mangareader.pro";
+  const bucket = slugBucket(clean, 100);
+  if (bucket < 60) return "mangareader.pro";
+  return SISTER_DOMAINS[(bucket - 60) % SISTER_DOMAINS.length];
+}
+
+export function isBlogOwnedByDomain(slug: string, domain?: string | null): boolean {
+  return getBlogOwnerDomain(slug) === normalizeSiteDomain(domain);
+}
+
+/**
+ * Assign each manga slug to exactly one indexable domain:
+ * - Flagship hits (popularity >= 20000) and 60% of the catalog stay on mangareader.pro.
+ * - Remaining 40% are routed by country lane (KR -> manireader.online, JP -> mangafire.pro, CN/other -> mangaread.pro).
+ */
+export function getMangaOwnerDomain(
+  slug: string,
+  opts?: { country?: string | null; popularity?: number | string | null }
+): string {
+  const clean = String(slug || "").toLowerCase().trim();
+  if (!clean) return "mangareader.pro";
+  const pop = Number(opts?.popularity || 0);
+  if (pop >= 20000) return "mangareader.pro";
+  const bucket = slugBucket(clean, 100);
+  if (bucket < 60) return "mangareader.pro";
+  const c = String(opts?.country || "").toUpperCase();
+  if (c === "KR") return "manireader.online";
+  if (c === "JP") return "mangafire.pro";
+  if (c === "CN") return "mangaread.pro";
+  return SISTER_DOMAINS[(bucket - 60) % SISTER_DOMAINS.length];
+}
+
+export function isMangaOwnedByDomain(
+  slug: string,
+  domain?: string | null,
+  opts?: { country?: string | null; popularity?: number | string | null }
+): boolean {
+  const d = normalizeSiteDomain(domain);
+  if (d === "mangareader.pro") return true;
+  const c = String(opts?.country || "").toUpperCase();
+  if (d === "manireader.online") return c === "KR";
+  if (d === "mangafire.pro") return c === "JP";
+  if (d === "mangaread.pro") return c === "CN";
+  return false;
+}
 
 export function getDomainSiteName(domain?: string): string {
   if (!domain) return SITE_NAME;
   if (domain.includes("mangaread.")) return "MangaRead";
   if (domain.includes("manireader")) return "ManiReader";
+  if (domain.includes("mangafire")) return "MangaFire";
   return "MangaReader";
+}
+
+export async function getServerSiteIdentity(): Promise<{ domain: string; siteName: string }> {
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const host = h.get("x-forwarded-host") || h.get("host") || "";
+    const domain = normalizeSiteDomain(host);
+    return { domain, siteName: getDomainSiteName(domain) };
+  } catch {
+    return { domain: "mangareader.pro", siteName: "MangaReader" };
+  }
 }
 
 /**
@@ -66,6 +153,7 @@ export function buildMetadata({
   type = "website",
   image = DEFAULT_OG_IMAGE,
   noIndex = false,
+  noIndexFollow = false,
   domain,
 }: BuildMetadataInput): Metadata {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
@@ -75,24 +163,12 @@ export function buildMetadata({
   const imageUrl = image?.startsWith("http") ? image : `${domainUrl}${image?.startsWith("/") ? image : `/${image}`}`;
   const siteName = getDomainSiteName(activeDomain);
 
-  // Multi-domain hreflang shielding: tells Google each mirror targets a specific region
-  // preventing duplicate content penalties and enabling all 3 domains to rank simultaneously
-  const languages: Record<string, string> = {
-    "x-default": `https://mangareader.pro${cleanPath}`,
-    "en": canonicalUrl,
-    "en-US": `https://mangareader.pro${cleanPath}`,
-    "en-GB": `https://mangaread.pro${cleanPath}`,
-    "en-CA": `https://manireader.online${cleanPath}`,
-    "en-AU": `https://mangafire.pro${cleanPath}`,
-  };
-
   return {
     metadataBase: new URL(domainUrl),
     title,
     description,
     alternates: {
       canonical: domain ? canonicalUrl : cleanPath,
-      languages,
     },
     openGraph: {
       type,
@@ -110,6 +186,8 @@ export function buildMetadata({
     },
     robots: noIndex
       ? { index: false, follow: false }
+      : noIndexFollow
+        ? { index: false, follow: true }
       : {
           index: true,
           follow: true,

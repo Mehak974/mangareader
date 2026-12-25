@@ -74,7 +74,7 @@ export const listPublishedArticles = cache(async function listPublishedArticles(
   skip?: number;
 }) {
   const where: Prisma.ArticleWhereInput = {
-    status: "PUBLISHED",
+    status: { in: ["PUBLISHED", "PUBLISHED_FIXED"] },
     publishedAt: { lte: new Date() },
     ...(opts?.contentType ? { contentType: opts.contentType } : {}),
     ...(opts?.categorySlug ? { category: { slug: opts.categorySlug } } : {}),
@@ -121,7 +121,7 @@ function lifecycleFields(
   scheduledFor: string | undefined,
   existingPublishedAt: Date | null
 ): { publishedAt: Date | null; scheduledFor: Date | null } {
-  if (status === "PUBLISHED") {
+  if (status === "PUBLISHED" || status === "PUBLISHED_FIXED") {
     return { publishedAt: existingPublishedAt ?? new Date(), scheduledFor: null };
   }
   if (status === "SCHEDULED") {
@@ -185,7 +185,7 @@ export async function createArticle(input: ArticleInput, createdById: string) {
     },
     select: { id: true, slug: true },
   });
-  if (article && input.status === "PUBLISHED") {
+  if (article && (input.status === "PUBLISHED" || input.status === "PUBLISHED_FIXED")) {
     void submitUrlToIndexNow(`${SITE_URL}/blog/${article.slug}`);
   }
   return article;
@@ -237,7 +237,7 @@ export async function updateArticle(id: string, input: ArticleInput) {
     },
     select: { id: true, slug: true },
   });
-  if (article && input.status === "PUBLISHED") {
+  if (article && (input.status === "PUBLISHED" || input.status === "PUBLISHED_FIXED")) {
     void submitUrlToIndexNow(`${SITE_URL}/blog/${article.slug}`);
   }
   return article;
@@ -255,7 +255,7 @@ export async function getAdminArticleCounts() {
   
   const total = await prisma.article.count();
   
-  const statusMap: Record<string, number> = { ALL: total, PUBLISHED: 0, DRAFT: 0, SCHEDULED: 0 };
+  const statusMap: Record<string, number> = { ALL: total, PUBLISHED: 0, PUBLISHED_FIXED: 0, DRAFT: 0, SCHEDULED: 0 };
   statusCounts.forEach(c => statusMap[c.status] = c._count);
   
   const catSlugMap: Record<string, string> = {};
@@ -341,7 +341,7 @@ export async function getAdminArticle(id: string) {
 /** A single published article by slug (public detail). Increments view count. */
 export const getPublishedArticle = cache(async function getPublishedArticle(slug: string) {
   const article = await prisma.article.findFirst({
-    where: { slug, status: "PUBLISHED", publishedAt: { lte: new Date() } },
+    where: { slug, status: { in: ["PUBLISHED", "PUBLISHED_FIXED"] }, publishedAt: { lte: new Date() } },
     include: {
       byline: true,
       category: true,

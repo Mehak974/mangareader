@@ -37,7 +37,7 @@ export const newsletterSchema = z.object({
 });
 
 const CONTENT_TYPES = ["BLOG", "REVIEW", "GUIDE", "RECOMMENDATION", "EDITORIAL", "NEWS"] as const;
-const CONTENT_STATUSES = ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"] as const;
+const CONTENT_STATUSES = ["DRAFT", "SCHEDULED", "PUBLISHED", "PUBLISHED_FIXED", "ARCHIVED"] as const;
 
 // Structured review scores (0-100) attached to a REVIEW article.
 const reviewSchema = z.object({

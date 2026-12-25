@@ -43,8 +43,17 @@ async function getAlternativeTitles(mangaId) {
 
 function isGoodMatch(orig, found) {
   if (!orig || !found) return false;
-  const co = orig.toLowerCase().replace(/[^\w\s]/g, '').trim();
-  const cf = found.toLowerCase().replace(/[^\w\s]/g, '').trim();
+  let normFound = found;
+  if (/^https?:\/\//i.test(normFound)) {
+    try {
+      const segs = new URL(normFound).pathname.split('/').filter(Boolean);
+      normFound = (segs[segs.length - 1] || normFound)
+        .replace(/\.[a-z0-9]+$/i, '')
+        .replace(/-[0-9a-f]{6,12}$/i, '');
+    } catch {}
+  }
+  const co = orig.toLowerCase().replace(/[-_]+/g, ' ').replace(/[^\w\s]/g, '').trim();
+  const cf = normFound.toLowerCase().replace(/[-_]+/g, ' ').replace(/[^\w\s]/g, '').trim();
   if (co.length < 4 || cf.length < 4) return false;
   if (co === cf) return true;
   const seq = ['ragnarok', 'sequel', 'spin-off', 'spinoff', 'gaiden', 'side-story', 'special', 'extra'];

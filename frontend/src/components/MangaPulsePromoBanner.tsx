@@ -12,7 +12,7 @@ export default function MangaPulsePromoBanner() {
   const [visible, setVisible] = useState(true);
 
   // Keep reader view 100% clean and distraction-free
-  const isReaderPage = pathname?.startsWith('/reader/');
+  const isReaderPage = pathname?.startsWith('/reader/') || /^\/(?:manga\/series|manga|series)\/[^/]+\/[^/]+/.test(pathname || '');
 
   useEffect(() => {
     try {

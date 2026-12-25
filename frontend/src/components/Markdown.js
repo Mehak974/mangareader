@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Image from "next/image";
@@ -106,15 +108,11 @@ function Hr() {
 function Img({ src, alt }) {
   return (
     <span className="prose-img-wrapper" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '32px 0' }}>
-      <div style={{ position: 'relative', width: '100%', maxWidth: '220px', aspectRatio: '300 / 500', borderRadius: 'var(--rl)', boxShadow: 'var(--shadow)', overflow: 'hidden' }}>
-        <Image
-          src={src}
-          alt={alt || "Article image"}
-          fill
-          sizes="220px"
-          style={{ objectFit: 'cover' }}
-        />
-      </div>
+      <img
+        src={src}
+        alt={alt || "Article image"}
+        style={{ width: '100%', maxWidth: '860px', height: 'auto', borderRadius: 'var(--rl)', boxShadow: 'var(--shadow)' }}
+      />
       {alt && (
         <span style={{ fontSize: '12px', color: 'var(--text3)', marginTop: '10px', fontStyle: 'italic', textAlign: 'center' }}>
           {alt}
@@ -139,10 +137,169 @@ const components = {
   img: Img,
 };
 
-export default function Markdown({ children }) {
+function extractMangaSlugs(node, out = []) {
+  if (!node) return out;
+  const href = node.properties?.href || node.url;
+  if (typeof href === "string") {
+    const m = href.match(/\/manga\/([a-z0-9-]+)/i);
+    if (m) out.push(m[1].toLowerCase());
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) extractMangaSlugs(child, out);
+  }
+  return out;
+}
+
+function MangaRefCard({ manga }) {
+  const [revealed, setRevealed] = useState(false);
+  const hidden = manga.isAdult && !revealed;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: "128px",
+        background: "var(--bg2)",
+        border: "1px solid var(--border)",
+        borderRadius: "var(--rl)",
+        overflow: "hidden",
+        flexShrink: 0,
+      }}
+    >
+      {manga.coverImage && (
+        manga.isAdult ? (
+          <button
+            type="button"
+            onClick={() => setRevealed((v) => !v)}
+            title={hidden ? "Click to show cover" : "Click to hide cover"}
+            style={{
+              position: "relative",
+              width: "100%",
+              aspectRatio: "3 / 4",
+              padding: 0,
+              border: 0,
+              background: "#181429",
+              cursor: "pointer",
+              overflow: "hidden",
+            }}
+          >
+            <img
+              src={manga.coverImage}
+              alt={manga.title}
+              loading="lazy"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                display: "block",
+                filter: hidden ? "blur(18px) brightness(0.35)" : "none",
+                transition: "filter 0.2s ease",
+              }}
+            />
+            {hidden && (
+              <span
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "8px",
+                  textAlign: "center",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                  color: "#f8fafc",
+                }}
+              >
+                May contain explicit content
+              </span>
+            )}
+          </button>
+        ) : (
+          <Link href={`/manga/${manga.slug}`} style={{ display: "block" }}>
+            <img
+              src={manga.coverImage}
+              alt={manga.title}
+              loading="lazy"
+              style={{ width: "100%", aspectRatio: "3 / 4", objectFit: "cover", display: "block" }}
+            />
+          </Link>
+        )
+      )}
+      <Link
+        href={`/manga/${manga.slug}`}
+        style={{
+          padding: "8px",
+          textDecoration: "none",
+          color: "inherit",
+        }}
+      >
+        <div
+          style={{
+            fontSize: "12px",
+            fontWeight: 600,
+            lineHeight: 1.3,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {manga.title}
+        </div>
+        {manga.chapterCount ? (
+          <div style={{ fontSize: "11px", color: "var(--text3)", marginTop: "3px" }}>
+            {manga.chapterCount} ch
+          </div>
+        ) : null}
+      </Link>
+    </div>
+  );
+}
+
+export default function Markdown({ children, mangaMap = {} }) {
+  const paragraphComponent = ({ node, children: pChildren }) => {
+    const slugs = [...new Set(extractMangaSlugs(node))];
+    const cards = slugs.map((s) => mangaMap[s]).filter((m) => m && m.coverImage);
+    return (
+      <>
+        <p>{pChildren}</p>
+        {cards.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", margin: "12px 0 24px" }}>
+            {cards.map((m) => (
+              <MangaRefCard key={m.slug} manga={m} />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  };
+
+  const tableComponent = ({ node, children: tChildren }) => {
+    const slugs = [...new Set(extractMangaSlugs(node))];
+    const cards = slugs.map((s) => mangaMap[s]).filter((m) => m && m.coverImage);
+    return (
+      <>
+        <Table>{tChildren}</Table>
+        {cards.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", margin: "12px 0 24px" }}>
+            {cards.map((m) => (
+              <MangaRefCard key={m.slug} manga={m} />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="article-prose">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{ ...components, p: paragraphComponent, table: tableComponent }}
+      >
         {children || ""}
       </ReactMarkdown>
     </div>

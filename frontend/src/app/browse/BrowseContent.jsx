@@ -28,6 +28,12 @@ const ANILIST_GENRES = [
   "Sports",
   "Supernatural",
   "Thriller",
+  "Age Gap",
+  "Age Regression",
+  "Afterlife",
+  "Adoption",
+  "Acting",
+  "Cheating",
 ];
 
 export default function BrowseContent({ initialData, initialParams }) {
@@ -42,12 +48,17 @@ export default function BrowseContent({ initialData, initialParams }) {
     if (p === "completed") return "Completed";
     return "Trending";
   });
-  const [status, setStatus] = useState("All Statuses");
-  const [activeGenre, setActiveGenre] = useState(() => initialParams?.genre || "All");
+  const [status, setStatus] = useState(() => {
+    const st = (searchParams?.get("status") || "").toLowerCase();
+    if (st === "ongoing" || st === "releasing") return "Ongoing";
+    if (st === "completed" || st === "finished") return "Completed";
+    return "All Statuses";
+  });
+  const [activeGenre, setActiveGenre] = useState(() => searchParams?.get("genre") || searchParams?.get("genres") || initialParams?.genre || "All");
 
-  const [year, setYear] = useState("All");
-  const [rating, setRating] = useState("All");
-  const [country, setCountry] = useState("All");
+  const [year, setYear] = useState(() => searchParams?.get("year") || "All");
+  const [rating, setRating] = useState(() => searchParams?.get("rating") || "All");
+  const [country, setCountry] = useState(() => searchParams?.get("country") || searchParams?.get("countryOfOrigin") || initialParams?.country || "All");
 
   const [page, setPage] = useState(() => {
     const pInUrl = parseInt(searchParams?.get("page") || "1", 10);
@@ -80,17 +91,32 @@ export default function BrowseContent({ initialData, initialParams }) {
 
   // Sync URL params to state (for client-side navigation)
   useEffect(() => {
-    const sortParam = searchParams.get("sort");
+    const sortParam = (searchParams.get("sort") || "").toLowerCase();
     if (sortParam === "latest") setSort("New Releases");
     else if (sortParam === "completed") setSort("Completed");
+    else if (sortParam === "top" || sortParam === "top-rated" || sortParam === "score_desc") setSort("Top Rated");
+    else if (sortParam === "az" || sortParam === "a-z") setSort("A–Z");
+    else if (sortParam === "trending" || sortParam === "popular") setSort("Trending");
+
+    const stParam = (searchParams.get("status") || "").toLowerCase();
+    if (stParam === "ongoing" || stParam === "releasing") setStatus("Ongoing");
+    else if (stParam === "completed" || stParam === "finished") setStatus("Completed");
+    else if (searchParams.has("status")) setStatus("All Statuses");
 
     const q = searchParams.get("q");
-    if (q) setSearchQuery(q);
+    if (q !== null) setSearchQuery(q);
 
-    const genreParam = searchParams.get("genre");
-    if (genreParam) {
-      setActiveGenre(genreParam);
-    }
+    const genreParam = searchParams.get("genre") || searchParams.get("genres");
+    if (genreParam) setActiveGenre(genreParam);
+
+    const countryParam = searchParams.get("country") || searchParams.get("countryOfOrigin");
+    if (countryParam) setCountry(countryParam);
+
+    const yearParam = searchParams.get("year");
+    if (yearParam) setYear(yearParam);
+
+    const ratingParam = searchParams.get("rating");
+    if (ratingParam) setRating(ratingParam);
 
     const pageParam = parseInt(searchParams.get("page") || "1", 10);
     const targetPage = pageParam > 0 ? pageParam : 1;
@@ -98,6 +124,35 @@ export default function BrowseContent({ initialData, initialParams }) {
       setPage(targetPage);
     }
   }, [searchParams, setSearchQuery]);
+
+  const urlSyncMountRef = useRef(true);
+  // Sync state -> URL whenever any filter or page changes
+  useEffect(() => {
+    if (urlSyncMountRef.current) {
+      urlSyncMountRef.current = false;
+      return;
+    }
+    const params = new URLSearchParams();
+    if (activeGenre && activeGenre !== "All") params.set("genre", activeGenre);
+    if (country && country !== "All") params.set("country", country);
+    if (status && status !== "All Statuses") params.set("status", status);
+    if (sort === "New Releases") params.set("sort", "latest");
+    else if (sort === "Top Rated") params.set("sort", "top");
+    else if (sort === "A–Z") params.set("sort", "az");
+    else if (sort === "Completed") params.set("sort", "completed");
+    if (year && year !== "All") params.set("year", year);
+    if (rating && rating !== "All") params.set("rating", rating);
+    if (searchQuery && searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (page > 1) params.set("page", String(page));
+
+    const qs = params.toString();
+    const nextUrl = qs ? `/browse?${qs}` : "/browse";
+    const currentQs = searchParams.toString();
+    const currentUrl = currentQs ? `/browse?${currentQs}` : "/browse";
+    if (nextUrl !== currentUrl) {
+      router.replace(nextUrl, { scroll: false });
+    }
+  }, [sort, status, activeGenre, year, rating, country, searchQuery, page, router, searchParams]);
 
   const filterMountRef = useRef(true);
   // Reset to page 1 when any filter changes (after initial mount)

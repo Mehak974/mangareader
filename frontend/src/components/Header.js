@@ -10,12 +10,18 @@ import { slugify } from "@/utils/slugify";
 import { getMangaHref } from "@/lib/dmcaBlacklist";
 import { getMangaList } from "@/utils/anilist";
 import { proxyImage } from "@/utils/api";
+import { getClientDomainBrand } from "@/lib/site-config";
 
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const searchInputRef = useRef(null);
    const searchWrapRef = useRef(null);
+  const [brand, setBrand] = useState({ name: "MangaReader", prefix: "manga", accent: "reader" });
+
+  useEffect(() => {
+    setBrand(getClientDomainBrand());
+  }, []);
 
   const {
     sidebarOpen,
@@ -152,8 +158,9 @@ return () => document.removeEventListener("keydown", handleKeyDown);
           </svg>
         </button>
 
-        <Link href="/" className="logo">
-          manga <span>reader</span>
+        <Link href="/" className="logo" suppressHydrationWarning>
+          {`${brand.prefix} `}
+          <span>{brand.accent}</span>
         </Link>
 
 {/* SEARCH BAR CONTAINER */}

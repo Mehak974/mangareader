@@ -20,6 +20,9 @@ const SISTER_DOMAINS = [
   'https://manireader.online',
   'https://www.manireader.online',
   'https://*.manireader.online',
+  'https://mangafire.pro',
+  'https://www.mangafire.pro',
+  'https://*.mangafire.pro',
 ];
 
 const DOMAIN_CONFIGS = {
@@ -63,6 +66,19 @@ const DOMAIN_CONFIGS = {
     rateLimit: {
       windowMs: 60000,
       max: 100,
+    },
+    maintenanceMode: false,
+  },
+
+  // ── mangafire.pro ─────────────────────────────────────────────────────────
+  'mangafire.pro': {
+    siteName: 'MangaFire',
+    tagline: 'Read Japanese manga online free',
+    preferredSources: ['manganato', 'mangakatana', 'mangaread', 'mangabuddy', 'asura'],
+    cacheTtlMultiplier: 1.0,
+    rateLimit: {
+      windowMs: 60000,
+      max: 120,
     },
     maintenanceMode: false,
   },

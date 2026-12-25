@@ -6,7 +6,7 @@ import { getMangaList } from "@/utils/anilist";
 import { ALL_GENRES } from "@/data/mockData";
 import { useRouter } from "next/navigation";
 
-export default function HomeGenreFilter() {
+export default function HomeGenreFilter({ countryOfOrigin }) {
   const router = useRouter();
   const [activeGenre, setActiveGenre] = useState(null);
   const [popularInGenre, setPopularInGenre] = useState([]);
@@ -18,7 +18,7 @@ export default function HomeGenreFilter() {
       return;
     }
     setLoadingGenre(true);
-    getMangaList({ genre: activeGenre, perPage: 24, sort: ["POPULARITY_DESC"] })
+    getMangaList({ genre: activeGenre, perPage: 24, sort: ["POPULARITY_DESC"], countryOfOrigin })
       .then((res) => {
         setPopularInGenre(res.media || []);
         setLoadingGenre(false);
@@ -28,7 +28,7 @@ export default function HomeGenreFilter() {
         setPopularInGenre([]);
         setLoadingGenre(false);
       });
-  }, [activeGenre]);
+  }, [activeGenre, countryOfOrigin]);
 
   return (
     <>

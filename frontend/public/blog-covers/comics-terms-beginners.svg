@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d0b1a"/>
+      <stop offset="50%" stop-color="#17122b"/>
+      <stop offset="100%" stop-color="#0b0914"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="240" cy="240" r="220" fill="#a855f7" opacity="0.12"/>
+  <circle cx="960" cy="400" r="240" fill="#38bdf8" opacity="0.10"/>
+
+  <g transform="translate(110, 100)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="230" height="175" rx="12" fill="#181429" stroke="#a855f7" stroke-width="2"/>
+    <text x="115" y="75" fill="#c084fc" font-size="24" font-weight="800">TANKOBON</text>
+    <text x="115" y="115" fill="#cbd5e1" font-size="18">Manga Volume</text>
+
+    <rect x="255" y="0" width="230" height="175" rx="12" fill="#181429" stroke="#ec4899" stroke-width="2"/>
+    <text x="370" y="75" fill="#f472b6" font-size="24" font-weight="800">NAKAMA</text>
+    <text x="370" y="115" fill="#cbd5e1" font-size="18">Found-Family Crew</text>
+
+    <rect x="510" y="0" width="230" height="175" rx="12" fill="#181429" stroke="#38bdf8" stroke-width="2"/>
+    <text x="625" y="75" fill="#38bdf8" font-size="24" font-weight="800">REGRESSION</text>
+    <text x="625" y="115" fill="#cbd5e1" font-size="18">Manhwa Time-Loop</text>
+
+    <rect x="765" y="0" width="230" height="175" rx="12" fill="#181429" stroke="#f59e0b" stroke-width="2"/>
+    <text x="880" y="75" fill="#fbbf24" font-size="24" font-weight="800">XIANXIA</text>
+    <text x="880" y="115" fill="#cbd5e1" font-size="18">Qi Cultivation</text>
+
+    <rect x="125" y="205" width="230" height="175" rx="12" fill="#181429" stroke="#64748b" stroke-width="2"/>
+    <text x="240" y="280" fill="#e2e8f0" font-size="24" font-weight="800">CANON</text>
+    <text x="240" y="320" fill="#cbd5e1" font-size="18">Official Story</text>
+
+    <rect x="380" y="205" width="230" height="175" rx="12" fill="#181429" stroke="#10b981" stroke-width="2"/>
+    <text x="495" y="280" fill="#34d399" font-size="24" font-weight="800">OMAKE</text>
+    <text x="495" y="320" fill="#cbd5e1" font-size="18">Volume Extras</text>
+
+    <rect x="635" y="205" width="230" height="175" rx="12" fill="#181429" stroke="#ef4444" stroke-width="2"/>
+    <text x="750" y="280" fill="#f87171" font-size="24" font-weight="800">RETCON</text>
+    <text x="750" y="320" fill="#cbd5e1" font-size="18">US Comics Lore</text>
+  </g>
+
+  <text x="600" y="565" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="30" font-weight="700">ESSENTIAL COMICS TERMS EVERY BEGINNER SHOULD KNOW</text>
+</svg>

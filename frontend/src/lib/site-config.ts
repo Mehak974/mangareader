@@ -110,7 +110,7 @@ const CONFIGS: Record<string, SiteConfig> = {
       umamiWebsiteId:      'cd14dced-150c-4379-bfc2-d4d3b856cba8',
     },
     seo: {
-      title:       'MangaReader — Read Manga Free Online',
+      title:       'MangaReader — Free Online Manga Reader',
       tagline:     'The premier manga reading experience',
       description: 'MangaReader: Read manga, manhwa and manhua free. Sync reading across devices, bookmark chapters and discover new series — all in one place.',
       ogImage:     '/og-mangareader.png',
@@ -210,16 +210,16 @@ const CONFIGS: Record<string, SiteConfig> = {
     profile: 'mangafire.pro',
     url: 'https://mangafire.pro',
     ads: {
-      aadsUnitId:         process.env.NEXT_PUBLIC_AADS_UNIT_ID       || '0000000',
-      aadsFloatUnitId:    process.env.NEXT_PUBLIC_AADS_FLOAT_UNIT_ID || '0000000',
+      aadsUnitId:         process.env.NEXT_PUBLIC_AADS_UNIT_ID       || '2465037',
+      aadsFloatUnitId:    process.env.NEXT_PUBLIC_AADS_FLOAT_UNIT_ID || '2465038',
       aadsBgColor:        process.env.NEXT_PUBLIC_AADS_BG_COLOR       || '0D0E12',
       aadsTitleColor:     process.env.NEXT_PUBLIC_AADS_TITLE_COLOR    || 'FF5722',
       googleVerification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || '',
       bingVerification:   process.env.NEXT_PUBLIC_BING_VERIFICATION   || '',
-      hilltopVerification: process.env.NEXT_PUBLIC_HILLTOP_VERIFICATION || '',
+      hilltopVerification: process.env.NEXT_PUBLIC_HILLTOP_VERIFICATION || '20195fcab99ac77999ae91d09f6cad536d2a8af3',
       hilltopDirectLink:   'https://purple-text.com/8G1iAw',
       hilltopVastUrl:      'https://purple-text.com/dWmMF-z.d/GbNvvaZ/GUUG/Ge_md9yuMZJUMlUkhPETKc/0gO/TRYj2ANjT/ckt/NHzmQA5hNZjMYf2HMuQB',
-      popunderSrc:         '//purple-text.com/cRDo9.6VbJ2T5ZljSpW-Q/9hNazTMvyGM/DvUUytO-SI0o3MMuzlIUwWNVTWMPzb',
+      popunderSrc:         'https://purple-text.com/bw3qVc0.PR3npavNbBmfVJJ/Z-Dq0Q3sNhzTEhyOOeTwAn1GLnTQcJ3/M/TcIH5EMKDdkB',
       umamiSrc:            'https://analytics.mangareader.pro/script.js',
       umamiWebsiteId:      'f5c502ba-a08d-4dfc-8fb2-51e65748a954',
     },
@@ -326,4 +326,12 @@ export const HILLTOP_DIRECT_LINK = siteConfig.ads.hilltopDirectLink || 'https://
 
 /** Hilltop VAST 3.0 video tag URL */
 export const HILLTOP_VAST_URL = siteConfig.ads.hilltopVastUrl || 'https://purple-text.com/dWmMF-z.d/GbNvvaZ/GUUG/Ge_md9yuMZJUMlUkhPETKc/0gO/TRYj2ANjT/ckt/NHzmQA5hNZjMYf2HMuQB';
+
+export function getClientDomainBrand(host?: string): { name: string; prefix: string; accent: string } {
+  const h = (host || (typeof window !== 'undefined' ? window.location.hostname : '')).toLowerCase();
+  if (h.includes('mangafire.pro')) return { name: 'MangaFire', prefix: 'manga', accent: 'fire' };
+  if (h.includes('mangaread.pro')) return { name: 'MangaRead', prefix: 'manga', accent: 'read' };
+  if (h.includes('manireader.online') || h.includes('manireader.pro')) return { name: 'ManiReader', prefix: 'mani', accent: 'reader' };
+  return { name: 'MangaReader', prefix: 'manga', accent: 'reader' };
+}
 

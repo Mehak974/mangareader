@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <rect width="960" height="360" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">Comics Vocabulary by Tradition</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="30" y="76" width="212" height="252" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="136" y="116" fill="#c084fc" font-size="22" font-weight="700">Manga</text>
+    <text x="136" y="160" fill="#e2e8f0" font-size="18">Mangaka • Tankobon</text>
+    <text x="136" y="196" fill="#e2e8f0" font-size="18">Nakama • Omake</text>
+    <text x="136" y="232" fill="#e2e8f0" font-size="18">Screentone • Hiatus</text>
+
+    <rect x="260" y="76" width="212" height="252" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="366" y="116" fill="#38bdf8" font-size="22" font-weight="700">Manhwa</text>
+    <text x="366" y="160" fill="#e2e8f0" font-size="18">Webtoon • Episode</text>
+    <text x="366" y="196" fill="#e2e8f0" font-size="18">Regression • Hunter</text>
+    <text x="366" y="232" fill="#e2e8f0" font-size="18">Murim • OP MC</text>
+
+    <rect x="490" y="76" width="212" height="252" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="596" y="116" fill="#fbbf24" font-size="22" font-weight="700">Manhua</text>
+    <text x="596" y="160" fill="#e2e8f0" font-size="18">Xianxia • Wuxia</text>
+    <text x="596" y="196" fill="#e2e8f0" font-size="18">Cultivation Stages</text>
+    <text x="596" y="232" fill="#e2e8f0" font-size="18">Sect • Donghua</text>
+
+    <rect x="720" y="76" width="212" height="252" rx="10" fill="#181429" stroke="#64748b" stroke-width="1.5"/>
+    <text x="826" y="116" fill="#e2e8f0" font-size="22" font-weight="700">US Comics</text>
+    <text x="826" y="160" fill="#e2e8f0" font-size="18">TPB • OGN</text>
+    <text x="826" y="196" fill="#e2e8f0" font-size="18">Retcon • Big Two</text>
+    <text x="826" y="232" fill="#e2e8f0" font-size="18">Continuity • Event</text>
+  </g>
+</svg>

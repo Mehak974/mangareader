@@ -394,6 +394,22 @@ const BLOCKED_MANGA_TITLES = new Set([
   'codename-march',
   'hunks-harems-and-hardcore-habits',
   'melting-flirting-cookie',
+  'ginger-honey',
+  'kimi-ni-todoke-from-me-to-you',
+  'seraph-of-the-end-vampire-reign',
+  'cipher-academy',
+  'hunter-x-hunter-official-colored',
+  'monster-hunter-flash-hunter',
+  'dragon-ball-super-digital-colored-comics',
+  'naruto-sasuke-s-story-the-uchiha-and-the-heavenly-stardust-the-manga',
+  'nine-dragons-ball-parade',
+  'ral-grad',
+  'the-water-dragon-s-bride',
+  'fullmetal-alchemist-20th-anniversary-book',
+  'is-it-wrong-to-try-to-pick-up-girls-in-a-dungeon',
+  'assassin-cinderella',
+  'my-favorite-vtuber-is-scary-irl',
+  'god-of-blackfield',
 ]);
 function isBlockedManga(str) {
   if (!str) return false;
@@ -415,10 +431,9 @@ setTimeout(async () => {
 }, 5000);
 
 // ── MANGA API (preserved + secured) ──────────────────────────────────────────
-app.get('/api/manga/map', rateLimit(60000, 30), async (req, res) => {
+app.get('/api/manga/map', rateLimit(60000, 200), async (req, res) => {
   const title = helpers.san(req.query.title, 200);
   if (!title) return res.status(400).json({ error: 'title required' });
-  if (isBlockedManga(title)) return res.status(404).json({ error: 'Content unavailable due to copyright request' });
   try {
     const mangaId = await getOrFetchMangaMetadata(title);
     const mData = (await db.query('SELECT country, preferred_source_id, preferred_source_slug, last_source_check FROM manga WHERE id=$1', [mangaId])).rows[0] || {};
@@ -548,10 +563,9 @@ app.get('/api/manga/map', rateLimit(60000, 30), async (req, res) => {
   } catch (err) { console.error('Mapping failed:', err.message); res.status(500).json({ error: err.message }); }
 });
 
-app.get('/api/manga/source-chapters', rateLimit(60000, 20), async (req, res) => {
+app.get('/api/manga/source-chapters', rateLimit(60000, 200), async (req, res) => {
   const { title, source: sid } = req.query;
   if (!title || !sid) return res.status(400).json({ error: 'title and source required' });
-  if (isBlockedManga(title)) return res.status(404).json({ error: 'Content unavailable due to copyright request' });
   try {
     const mangaId = await getOrFetchMangaMetadata(helpers.san(title, 200));
     const redisKey = `chapcache:${mangaId}:${sid}`;
@@ -565,13 +579,16 @@ app.get('/api/manga/source-chapters', rateLimit(60000, 20), async (req, res) => 
     const mr = (await db.query('SELECT source_slug FROM source_mappings WHERE manga_id=$1 AND source_id=$2', [mangaId, helpers.san(sid, 50)])).rows;
     let url = mr.length ? mr[0].source_slug : null;
 
-    if (url && !helpers.isGoodMatch(title, url)) {
-      console.warn(`[source-chapters] Purging poisoned mapping "${url}" for "${title}"`);
-      await db.query('DELETE FROM source_mappings WHERE manga_id=$1 AND source_id=$2', [mangaId, sid]);
-      await db.query('DELETE FROM chapters_cache WHERE manga_id=$1 AND source_id=$2', [mangaId, sid]);
-      await cache.del('chapter_list', redisKey);
-      url = null;
-      cached = null;
+    if (url) {
+      const candidateTitles = [title, ...(await helpers.getAlternativeTitles(mangaId))];
+      if (!candidateTitles.some(t => helpers.isGoodMatch(t, url))) {
+        console.warn(`[source-chapters] Purging poisoned mapping "${url}" for "${title}"`);
+        await db.query('DELETE FROM source_mappings WHERE manga_id=$1 AND source_id=$2', [mangaId, sid]);
+        await db.query('DELETE FROM chapters_cache WHERE manga_id=$1 AND source_id=$2', [mangaId, sid]);
+        await cache.del('chapter_list', redisKey);
+        url = null;
+        cached = null;
+      }
     }
 
     if (cached && (Date.now() - cachedTs) < cache.TTL.chapter_list * 1000 && cached.chapters?.length) {
@@ -605,7 +622,6 @@ app.get('/api/manga/source-chapters', rateLimit(60000, 20), async (req, res) => 
 app.get('/api/manga/track-view', rateLimit(60000, 60), async (req, res) => {
   const { slug, title, chapterCount } = req.query;
   if (!slug || !title) return res.status(400).json({ error: 'slug and title required' });
-  if (isBlockedManga(slug) || isBlockedManga(title)) return res.status(404).json({ error: 'Content unavailable due to copyright request' });
   try {
     await db.query(
       `INSERT INTO discovered_manga(slug, title, chapter_count, view_count, last_viewed_at)
@@ -883,30 +899,53 @@ async function searchSource(sourceId, title, mangaId = null) {
     }
 
     if (!result && sourceId === 'manganato') {
-      const topTitlesForDirect = allTitles.slice(0, 3);
-      const directUrls = ['https://www.manganato.com', 'https://manganato.com', 'https://www.manganato.gg', 'https://manganato.gg'];
+      const topTitlesForDirect = allTitles.slice(0, 5);
+      // manganato.gg search is Cloudflare-blocked; go through direct slug only.
+      // Try the preferred domain first (200 on manga pages), skip manganato.com (dead).
+      const directBases = ['https://www.manganato.gg', 'https://manganato.gg'];
+      function toSlug(t) {
+        return t.toLowerCase()
+          .replace(/[''`´]/g, '')
+          .replace(/[éèêë]/g, 'e').replace(/[àâä]/g, 'a').replace(/[ùûü]/g, 'u')
+          .replace(/[îï]/g, 'i').replace(/[ôö]/g, 'o').replace(/[ñ]/g, 'n')
+          .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      }
       await Promise.race([
         (async () => {
           for (const t of topTitlesForDirect) {
-            const slug = t.toLowerCase().replace(/['']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-            if (!slug || slug.length < 2) continue;
-            for (const base of directUrls) {
-              const directUrl = `${base}/manga/${slug}`;
-              try {
-                const html = await Promise.race([
-                  fetchHTML(directUrl),
-                  new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
-                ]);
-                if (typeof html === 'string' && (html.includes('chapter-list-container') || html.includes('chapter-list') || html.includes('container-chapter-reader'))) { result = directUrl; return; }
-              } catch (e) { }
+            const fullSlug = toSlug(t);
+            if (!fullSlug || fullSlug.length < 2) continue;
+            // Build slug candidates: full title, first 3 words, first 4 words
+            const words = fullSlug.split('-').filter(Boolean);
+            const slugCandidates = [
+              fullSlug,
+              words.slice(0, 4).join('-'),
+              words.slice(0, 3).join('-'),
+              words.slice(0, 5).join('-'),
+            ].filter((s, i, arr) => s.length >= 2 && arr.indexOf(s) === i);
+            for (const slug of slugCandidates) {
+              for (const base of directBases) {
+                const directUrl = `${base}/manga/${slug}`;
+                try {
+                  const html = await Promise.race([
+                    fetchHTML(directUrl),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
+                  ]);
+                  if (typeof html === 'string' && (html.includes('chapter-list-container') || html.includes('chapter-list') || html.includes('container-chapter-reader'))) {
+                    result = directUrl;
+                    console.log(`[searchSource] manganato direct-slug match: ${directUrl}`);
+                    return;
+                  }
+                } catch (e) { }
+              }
             }
           }
         })(),
-        new Promise(resolve => setTimeout(resolve, 12000)),
+        new Promise(resolve => setTimeout(resolve, 15000)),
       ]);
     }
 
-    if (!result) {
+    if (!result && sourceId !== 'manganato') {
       const topTitlesForSearch = allTitles.slice(0, 3);
       for (const t of topTitlesForSearch) {
         result = await performSearch(sourceId, t, t);

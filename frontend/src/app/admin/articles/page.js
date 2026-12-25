@@ -37,7 +37,8 @@ export default async function AdminArticlesPage({ searchParams }) {
 
   const STATUS_TABS = [
     { label: `All (${counts.statuses.ALL || 0})`, value: "" },
-    { label: `Published (${counts.statuses.PUBLISHED || 0})`, value: "PUBLISHED" },
+    { label: `Published-Fixed (${counts.statuses.PUBLISHED_FIXED || 0})`, value: "PUBLISHED_FIXED" },
+    { label: `Published-Un (${counts.statuses.PUBLISHED || 0})`, value: "PUBLISHED" },
     { label: `Draft (${counts.statuses.DRAFT || 0})`, value: "DRAFT" },
     { label: `Scheduled (${counts.statuses.SCHEDULED || 0})`, value: "SCHEDULED" },
   ];

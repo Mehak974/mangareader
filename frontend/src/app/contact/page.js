@@ -79,7 +79,7 @@ export default function ContactPage() {
           <div>
             <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>💬 Already contacted us?</div>
             <div style={{ fontSize: "0.85rem", color: "var(--text2)", marginTop: 2 }}>
-              Check responses from MangaReader Support and continue your conversation.
+              Check responses from Support and continue your conversation.
             </div>
           </div>
           <button
@@ -93,7 +93,7 @@ export default function ContactPage() {
         </div>
 
         <p style={{ marginBottom: "2rem", color: "var(--text2)" }}>
-          Because this platform is built by a fellow reader, your feedback directly shapes the future of MangaReader.pro. Whether a chapter failed to load, you have an idea for a new feature, or you just want to say hi, fill out the form below. I read every single message.
+          Because this platform is built by a fellow reader, your feedback directly shapes the future of the site. Whether a chapter failed to load, you have an idea for a new feature, or you just want to say hi, fill out the form below. I read every single message.
         </p>
         <form onSubmit={submit} className="contact-form">
           <div className="form-group">

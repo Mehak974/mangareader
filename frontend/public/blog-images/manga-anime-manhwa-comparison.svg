@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+  <rect width="960" height="340" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="42" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="25" font-weight="700">Choosing the Right Format by Goal</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="36" y="72" width="276" height="236" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="174" y="110" fill="#c084fc" font-size="23" font-weight="700">Pick Manga If...</text>
+    <text x="174" y="148" fill="#cbd5e1" font-size="19">You want the full story</text>
+    <text x="174" y="174" fill="#cbd5e1" font-size="19">with zero filler at your pace</text>
+    <text x="174" y="232" fill="#94a3b8" font-size="17">One Piece, Naruto, Berserk</text>
+
+    <rect x="342" y="72" width="276" height="236" rx="10" fill="#181429" stroke="#ec4899" stroke-width="1.5"/>
+    <text x="480" y="110" fill="#f472b6" font-size="23" font-weight="700">Pick Anime If...</text>
+    <text x="480" y="148" fill="#cbd5e1" font-size="19">You want music, voice acting,</text>
+    <text x="480" y="174" fill="#cbd5e1" font-size="19">and fluid combat animation</text>
+    <text x="480" y="232" fill="#94a3b8" font-size="17">Demon Slayer, JJK, Haikyu!!</text>
+
+    <rect x="648" y="72" width="276" height="236" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="786" y="110" fill="#38bdf8" font-size="23" font-weight="700">Pick Manhwa If...</text>
+    <text x="786" y="148" fill="#cbd5e1" font-size="19">You want full-color vertical</text>
+    <text x="786" y="174" fill="#cbd5e1" font-size="19">scroll on your phone</text>
+    <text x="786" y="232" fill="#94a3b8" font-size="17">Solo Leveling, Tower of God</text>
+  </g>
+</svg>

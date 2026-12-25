@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { headers } from "next/headers";
 import { ALL_GENRES, abbr } from "@/data/mockData";
 import { slugify } from "@/utils/slugify";
 import { getMangaHref, isBlockedManga } from "@/lib/dmcaBlacklist";
@@ -11,6 +12,7 @@ import MangaCard from "@/components/MangaCard";
 import HomeGenreFilter from "@/components/HomeGenreFilter";
 import HomeAuthNudge from "@/components/HomeAuthNudge";
 import PartnerMangaCard from "@/components/PartnerMangaCard";
+import { getSiteConfig } from "@/lib/site-config";
 
 const Footer = dynamic(() => import("@/components/Footer"));
 
@@ -24,37 +26,100 @@ const withTimeout = (promise, ms) =>
     ),
   ]);
 
-export default async function Home() {
+const HOME_CACHE = new Map();
+const HOME_CACHE_TTL_MS = 5 * 60 * 1000;
+const HOME_INFLIGHT = new Map();
+
+async function loadHomeSections(domain, countryOfOrigin) {
+  const key = domain || "mangareader.pro";
+  const cached = HOME_CACHE.get(key);
+  if (cached && (Date.now() - cached.ts < HOME_CACHE_TTL_MS)) {
+    return cached.data;
+  }
+  if (cached && !HOME_INFLIGHT.has(key)) {
+    // Stale-while-revalidate: return cached immediately and refresh in background
+    const bg = fetchHomeDataFresh(domain, countryOfOrigin)
+      .then((data) => {
+        if (data.popularNow.length || data.trending.length) {
+          HOME_CACHE.set(key, { data, ts: Date.now() });
+        }
+      })
+      .catch(() => {})
+      .finally(() => HOME_INFLIGHT.delete(key));
+    HOME_INFLIGHT.set(key, bg);
+    return cached.data;
+  }
+
+  let inflight = HOME_INFLIGHT.get(key);
+  if (!inflight) {
+    inflight = fetchHomeDataFresh(domain, countryOfOrigin)
+      .then((data) => {
+        if (data.popularNow.length || data.trending.length) {
+          HOME_CACHE.set(key, { data, ts: Date.now() });
+        }
+        return data;
+      })
+      .finally(() => HOME_INFLIGHT.delete(key));
+    HOME_INFLIGHT.set(key, inflight);
+  }
+  return inflight;
+}
+
+async function fetchHomeDataFresh(domain, countryOfOrigin) {
   let popularNow = [];
   let trending = [];
   let popularOverall = [];
   let recentlyAdded = [];
 
-  try {
-    const [popularNowData, readersAlsoLoveData, trendingRes, recentRes] =
-      await Promise.all([
-        fetchHomeSection('popular_now').catch(() => ({ data: [] })),
-        fetchHomeSection('readers_also_love').catch(() => ({ data: [] })),
-        fetchHomeSection('trending').catch(() => ({ data: [] })),
-        fetchHomeSection('recently_added').catch(() => ({ data: [] })),
-      ]);
+  if (countryOfOrigin) {
+    try {
+      const [trendData, popData, recentData] = await withTimeout(
+        Promise.all([
+          getMangaList({ perPage: 15, sort: ["TRENDING_DESC", "POPULARITY_DESC"], countryOfOrigin }),
+          getMangaList({ perPage: 15, sort: ["POPULARITY_DESC", "SCORE_DESC"], countryOfOrigin }),
+          getRecentMangaList({ perPage: 6, countryOfOrigin }),
+        ]),
+        3500
+      );
+      popularNow = trendData?.media || [];
+      trending = trendData?.media || [];
+      popularOverall = popData?.media || [];
+      recentlyAdded = recentData?.media || [];
+    } catch (e) {
+      console.warn(`AniList fetch failed for ${domain} (${countryOfOrigin}):`, e);
+    }
+  } else {
+    try {
+      const [popularNowData, readersAlsoLoveData, trendingRes, recentRes] =
+        await withTimeout(
+          Promise.all([
+            fetchHomeSection('popular_now').catch(() => ({ data: [] })),
+            fetchHomeSection('readers_also_love').catch(() => ({ data: [] })),
+            fetchHomeSection('trending').catch(() => ({ data: [] })),
+            fetchHomeSection('recently_added').catch(() => ({ data: [] })),
+          ]),
+          3000
+        );
 
-    popularNow = popularNowData?.data?.length > 0 ? popularNowData.data : [];
-    popularOverall = readersAlsoLoveData?.data?.length > 0 ? readersAlsoLoveData.data : [];
-    trending = trendingRes?.data?.length > 0 ? trendingRes.data : [];
-    recentlyAdded = recentRes?.data?.length > 0 ? recentRes.data.slice(0, 5) : [];
-  } catch {
-    // leave empty — fallback below handles it
+      popularNow = popularNowData?.data?.length > 0 ? popularNowData.data : [];
+      popularOverall = readersAlsoLoveData?.data?.length > 0 ? readersAlsoLoveData.data : [];
+      trending = trendingRes?.data?.length > 0 ? trendingRes.data : [];
+      recentlyAdded = recentRes?.data?.length > 0 ? recentRes.data.slice(0, 5) : [];
+    } catch {
+      // leave empty — fallback below handles it
+    }
   }
 
-  // If backend is unreachable or returned empty, populate directly from AniList!
   if (popularNow.length === 0 || trending.length === 0) {
     try {
-      const [trendData, popData, recentData] = await Promise.all([
-        getMangaList({ perPage: 15, sort: ["TRENDING_DESC", "POPULARITY_DESC"] }),
-        getMangaList({ perPage: 15, sort: ["POPULARITY_DESC", "SCORE_DESC"] }),
-        getRecentMangaList({ perPage: 6 }),
-      ]);
+      const [trendData, popData, recentData] = await withTimeout(
+        Promise.all([
+          getMangaList({ perPage: 15, sort: ["TRENDING_DESC", "POPULARITY_DESC"], countryOfOrigin }),
+          getMangaList({ perPage: 15, sort: ["POPULARITY_DESC", "SCORE_DESC"], countryOfOrigin }),
+          getRecentMangaList({ perPage: 6, countryOfOrigin }),
+        ]),
+        3500
+      );
       if (popularNow.length === 0) popularNow = trendData?.media || [];
       if (trending.length === 0) trending = trendData?.media || [];
       if (popularOverall.length === 0) popularOverall = popData?.media || [];
@@ -63,6 +128,38 @@ export default async function Home() {
       console.warn("AniList direct fallback for home failed:", e);
     }
   }
+
+  return { popularNow, trending, popularOverall, recentlyAdded };
+}
+
+export default async function Home() {
+  let domain = 'mangareader.pro';
+  let countryOfOrigin = undefined;
+  try {
+    const headersList = await headers();
+    const host = headersList.get('x-forwarded-host') || headersList.get('host') || '';
+    if (host.includes('mangaread.pro')) {
+      domain = 'mangaread.pro';
+      countryOfOrigin = 'CN';
+    } else if (host.includes('manireader.online') || host.includes('manireader.pro')) {
+      domain = 'manireader.online';
+      countryOfOrigin = 'KR';
+    } else if (host.includes('mangafire.pro')) {
+      domain = 'mangafire.pro';
+      countryOfOrigin = 'JP';
+    }
+  } catch {}
+
+  const config = getSiteConfig(domain);
+  const isKR = countryOfOrigin === 'KR';
+  const isCN = countryOfOrigin === 'CN';
+  const isJP = countryOfOrigin === 'JP';
+
+  const typeName = isKR ? 'Manhwa' : isCN ? 'Manhua' : 'Manga';
+  const browseBase = countryOfOrigin ? `/browse?country=${countryOfOrigin}` : '/browse';
+  const trendingBrowse = countryOfOrigin ? `/browse?sort=trending&country=${countryOfOrigin}` : '/browse?sort=trending';
+
+  let { popularNow, trending, popularOverall, recentlyAdded } = await loadHomeSections(domain, countryOfOrigin);
 
   // Filter out any DMCA-reported titles so they never appear on the public homepage
   const filterSafe = (list) => (list || []).filter(item => {
@@ -95,6 +192,8 @@ export default async function Home() {
 
   const featuredHero = finalPopularNow[0];
   const desktopHero = finalTrending[0];
+
+  const heroEyebrow = isKR ? "Fast manhwa & webtoons" : isCN ? "Discover top manhua" : isJP ? "High-res manga scans" : "Reading, elevated";
 
   return (
     <>
@@ -151,22 +250,22 @@ export default async function Home() {
       {/* DESKTOP/TABLET HERO VIEWPORT */}
       <section className="hero">
         <div>
-          <div className="eyebrow">Reading, elevated</div>
+          <div className="eyebrow">{heroEyebrow}</div>
           <h1>
-            Your manga.
+            Your {typeName.toLowerCase()}.
             <br />
-            <span className="ac">Beautifully</span>
+            <span className="ac">{isKR ? 'Instantly' : isCN ? 'Discovered' : isJP ? 'Uncensored' : 'Beautifully'}</span>
             <br />
             anywhere.
           </h1>
           <p className="hero-sub">
-            Sync reading across devices. Bookmark chapters, track progress, and discover new series with fast updates.
+            {config.seo?.description || "Sync reading across devices. Bookmark chapters, track progress, and discover new series with fast updates."}
           </p>
           <div className="hero-btns">
-            <Link href="/browse" className="btn btn-p" style={{ textDecoration: 'none' }}>
+            <Link href={browseBase} className="btn btn-p" style={{ textDecoration: 'none' }}>
               Start Reading
             </Link>
-            <Link href="/browse" className="btn btn-s" style={{ textDecoration: 'none' }}>
+            <Link href={browseBase} className="btn btn-s" style={{ textDecoration: 'none' }}>
               Browse Titles
             </Link>
           </div>
@@ -225,7 +324,7 @@ export default async function Home() {
       {/* CONTINUOUS STRIP ROW (POPULAR RIGHT NOW - 7 ITEMS) */}
       {finalPopularNow.length > 0 && (
         <div className="now-bar">
-          <div className="bar-label">Popular Right Now</div>
+          <div className="bar-label">Popular {typeName} Right Now</div>
           <div className="reading-list">
             {finalPopularNow.map((r) => (
               <Link href={getMangaHref(r.t || r.title, r.cover)} key={r.id} className="r-item" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -266,13 +365,12 @@ export default async function Home() {
 
       {finalPopularNow.length > 0 && <div className="divider"></div>}
 
-
       {/* TRENDING SECTION (12 ITEMS) */}
       {finalTrending.length > 0 && (
         <div className="section">
           <div className="s-hd">
-            <div className="s-title">Trending This Week</div>
-            <Link href="/browse?sort=trending" className="s-link" style={{ textDecoration: 'none' }}>
+            <div className="s-title">Trending {typeName} This Week</div>
+            <Link href={trendingBrowse} className="s-link" style={{ textDecoration: 'none' }}>
               See all →
             </Link>
           </div>
@@ -286,7 +384,7 @@ export default async function Home() {
 
       {finalTrending.length > 0 && <div className="divider"></div>}
 
-      <HomeGenreFilter />
+      <HomeGenreFilter countryOfOrigin={countryOfOrigin} />
 
       <div className="divider"></div>
 
@@ -295,7 +393,7 @@ export default async function Home() {
         <div className="section">
           <div className="s-hd">
             <div className="s-title">Readers Also Love</div>
-            <Link href="/browse" className="s-link" style={{ textDecoration: 'none' }}>
+            <Link href={browseBase} className="s-link" style={{ textDecoration: 'none' }}>
               See all →
             </Link>
           </div>
@@ -367,7 +465,7 @@ export default async function Home() {
         </div>
         <div className="genre-tiles">
           {ALL_GENRES.map((g, idx) => (
-            <Link href={`/browse?genre=${g}`} key={idx} className="genre-tile" style={{ textDecoration: 'none' }}>
+            <Link href={countryOfOrigin ? `/browse?genre=${g}&country=${countryOfOrigin}` : `/browse?genre=${g}`} key={idx} className="genre-tile" style={{ textDecoration: 'none' }}>
               {g}
             </Link>
           ))}

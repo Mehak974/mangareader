@@ -531,6 +531,22 @@ export const BLOCKED_MANGA_SLUGS = new Set<string>([
   'codename-march',
   'hunks-harems-and-hardcore-habits',
   'melting-flirting-cookie',
+  'ginger-honey',
+  'kimi-ni-todoke-from-me-to-you',
+  'seraph-of-the-end-vampire-reign',
+  'cipher-academy',
+  'hunter-x-hunter-official-colored',
+  'monster-hunter-flash-hunter',
+  'dragon-ball-super-digital-colored-comics',
+  'naruto-sasuke-s-story-the-uchiha-and-the-heavenly-stardust-the-manga',
+  'nine-dragons-ball-parade',
+  'ral-grad',
+  'the-water-dragon-s-bride',
+  'fullmetal-alchemist-20th-anniversary-book',
+  'is-it-wrong-to-try-to-pick-up-girls-in-a-dungeon',
+  'assassin-cinderella',
+  'my-favorite-vtuber-is-scary-irl',
+  'god-of-blackfield',
 ]);
 
 export function isBlockedManga(slugOrTitle?: string | null): boolean {

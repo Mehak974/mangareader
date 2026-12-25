@@ -446,7 +446,9 @@ export default function LibraryContent() {
                     {/* Chapter list pills */}
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}>
                       {g.chapters.map((ch) => {
-                        const readerUrl = `/reader/${ch.chapterNum}?title=${encodeURIComponent(
+                        const readerUrl = `/manga/${encodeURIComponent(
+                          (g.mangaTitle || "manga").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+                        )}/${ch.chapterNum}?title=${encodeURIComponent(
                           g.mangaTitle
                         )}&mangaId=${encodeURIComponent(g.mangaId || "")}`;
 

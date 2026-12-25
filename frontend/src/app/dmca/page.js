@@ -1,13 +1,18 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, getServerSiteIdentity } from "@/lib/seo";
 import LegalNav from "@/components/LegalNav";
 
-export const metadata = buildMetadata({
-  title: "DMCA & Copyright",
-  description: "Digital Millennium Copyright Act (DMCA) policy for MangaReader.pro.",
-  path: "/dmca",
-});
+export async function generateMetadata() {
+  const { domain, siteName } = await getServerSiteIdentity();
+  return buildMetadata({
+    title: "DMCA & Copyright",
+    description: `Digital Millennium Copyright Act (DMCA) policy for ${siteName} (${domain}).`,
+    path: "/dmca",
+    domain,
+  });
+}
 
-export default function DmcaPage() {
+export default async function DmcaPage() {
+  const { domain } = await getServerSiteIdentity();
   return (
     <div className="legal-page">
       <div className="legal-container">
@@ -18,7 +23,7 @@ export default function DmcaPage() {
         <section>
           <h2>Data Ownership and Aggregation</h2>
           <p>
-            MangaReader.pro is an automated metadata aggregator. The platform was built by a fan of the medium to provide a clean, ad-free interface for reading content that is already publicly distributed across the internet. 
+            {domain} is an automated metadata aggregator. The platform was built by a fan of the medium to provide a clean, ad-free interface for reading content that is already publicly distributed across the internet. 
           </p>
           <p>
             <strong>We do not host, store, or upload any comic images, manga, manhwa, or manhua files on our servers.</strong> All images and content displayed on this site are fetched dynamically via APIs from third-party hosting providers and scanlation groups. We do not claim any ownership over this content. All intellectual property rights remain strictly with the original creators, publishers, and distributors.

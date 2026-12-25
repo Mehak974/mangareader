@@ -84,7 +84,6 @@ export async function getCurrentUser(): Promise<User | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE)?.value;
     if (!token) {
-      console.warn("[auth] no session cookie found");
       return null;
     }
 

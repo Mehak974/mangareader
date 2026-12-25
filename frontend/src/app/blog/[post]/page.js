@@ -14,12 +14,17 @@ import JsonLd from "@/components/JsonLd";
 import ViewTracker from "@/components/ViewTracker";
 
 import CommentSection from "@/components/CommentSection";
+import { prisma } from "@/lib/prisma";
 import { getPublishedArticle, listPublishedArticles } from "@/lib/editorial";
+import { headers } from "next/headers";
 import {
   buildMetadata,
   articleSchema,
   breadcrumbSchema,
   SITE_URL,
+  getDomainSiteName,
+  isBlogOwnedByDomain,
+  normalizeSiteDomain,
 } from "@/lib/seo";
 
 import { proxyImage } from "@/utils/api";
@@ -39,16 +44,23 @@ function fmtDate(d) {
 
 export async function generateMetadata({ params }) {
   const { post } = await params;
+  const headersList = await headers();
+  const host = headersList.get("x-forwarded-host") || headersList.get("host") || "";
+  const domain = normalizeSiteDomain(host);
+  const siteName = getDomainSiteName(domain);
   const article = await getPublishedArticle(post);
   if (!article) {
-    return buildMetadata({ title: "Article not found", path: `/blog/${post}`, noIndex: true });
+    return buildMetadata({ title: "Article not found", path: `/blog/${post}`, noIndex: true, domain });
   }
+  const isOwned = isBlogOwnedByDomain(article.slug, domain);
   return buildMetadata({
     title: article.seoTitle || article.title,
     description:
-      article.seoDescription || article.excerpt || `${article.title} — MangaReader editorial.`,
+      article.seoDescription || article.excerpt || `${article.title} — ${siteName} editorial.`,
     path: `/blog/${article.slug}`,
     type: "article",
+    domain,
+    noIndexFollow: !isOwned || article.status !== "PUBLISHED_FIXED",
     image: article.ogImage
       ? proxyImage(article.ogImage, 800)
       : article.coverImage
@@ -69,6 +81,58 @@ export default async function BlogPost({ params }) {
   const { post } = await params;
   const article = await getPublishedArticle(post);
   if (!article) notFound();
+
+  const slugMatches = [...(article.body || "").matchAll(/\/manga\/([a-z0-9-]+)/gi)].map((m) => m[1].toLowerCase());
+  const referencedSlugs = [...new Set(slugMatches)].slice(0, 24);
+
+  const mangaMap = {};
+  if (referencedSlugs.length > 0) {
+    const cached = await prisma.seriesCache.findMany({
+      where: { slug: { in: referencedSlugs } },
+    });
+    for (const c of cached) {
+      mangaMap[c.slug] = c;
+    }
+
+    const missingSlugs = referencedSlugs.filter((s) => !mangaMap[s]);
+    if (missingSlugs.length > 0) {
+      const toInsert = [];
+      await Promise.allSettled(
+        missingSlugs.map(async (slug) => {
+          try {
+            const res = await fetch("https://graphql.anilist.co", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({
+                query: `query ($s: String) { Media(search: $s, type: MANGA) { title { english romaji } coverImage { large } chapters isAdult } }`,
+                variables: { s: slug.replace(/-/g, " ") },
+              }),
+              signal: AbortSignal.timeout(3000),
+            });
+            if (!res.ok) return;
+            const json = await res.json();
+            const media = json?.data?.Media;
+            if (media?.coverImage?.large) {
+              const row = {
+                slug,
+                title: media.title?.english || media.title?.romaji || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+                coverImage: media.coverImage.large,
+                chapterCount: media.chapters ?? null,
+                isAdult: Boolean(media.isAdult),
+              };
+              mangaMap[slug] = row;
+              toInsert.push(row);
+            }
+          } catch {
+            // Ignore single-slug timeout/network errors
+          }
+        })
+      );
+      if (toInsert.length > 0) {
+        await prisma.seriesCache.createMany({ data: toInsert, skipDuplicates: true });
+      }
+    }
+  }
 
   // Fetch related blogs (latest 3, excluding current)
   const { items: allRecent } = await listPublishedArticles({ take: 4 });
@@ -304,7 +368,7 @@ export default async function BlogPost({ params }) {
 
           {/* Article body (markdown) */}
           <div className="article-body">
-            <DynamicMarkdown>{article.body}</DynamicMarkdown>
+            <DynamicMarkdown mangaMap={mangaMap}>{article.body}</DynamicMarkdown>
           </div>
 
           {/* Tags */}

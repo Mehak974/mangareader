@@ -4,14 +4,17 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
+import { getClientDomainBrand } from "@/lib/site-config";
 
 export default function Sidebar() {
   const [mounted, setMounted] = React.useState(false);
+  const [brandName, setBrandName] = React.useState("MangaReader");
   const pathname = usePathname();
   const router = useRouter();
 
   React.useEffect(() => {
     setMounted(true);
+    setBrandName(getClientDomainBrand().name);
   }, []);
 
   const {
@@ -492,7 +495,7 @@ export default function Sidebar() {
 
         <div className="sb-footer">
           <div style={{ fontSize: "11px", color: "var(--text3)", marginBottom: "8px" }}>
-            © 2026 MangaReader. All rights reserved.
+            © 2026 {brandName}. All rights reserved.
           </div>
           {isLoggedIn && (
             <button

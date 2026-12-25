@@ -14,7 +14,7 @@ export default function FeatureBroadcast() {
   const [modalOpen, setModalOpen] = useState(false);
 
   // Check if current page is reader mode (we don't distract readers during chapter reading)
-  const isReaderPage = pathname?.startsWith("/reader/");
+  const isReaderPage = pathname?.startsWith("/reader/") || /^\/(?:manga\/series|manga|series)\/[^/]+\/[^/]+/.test(pathname || "");
 
   // Initialize and check local storage
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function FeatureBroadcast() {
 
     // Auto-open modal on first visit after a pleasant 1.2s delay (only if not seen before and not on reader/admin)
     let autoModalTimer;
-    if (!modalSeen && !pathname?.startsWith("/reader/") && !pathname?.startsWith("/admin")) {
+    if (!modalSeen && !isReaderPage && !pathname?.startsWith("/admin")) {
       autoModalTimer = setTimeout(() => {
         setModalOpen(true);
       }, 1200);

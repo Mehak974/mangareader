@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <rect width="960" height="360" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="42" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="25" font-weight="700">Signature Genres by Comics Tradition</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="30" y="72" width="212" height="252" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="136" y="108" fill="#c084fc" font-size="22" font-weight="700">Manga (Japan)</text>
+    <text x="136" y="150" fill="#e2e8f0" font-size="19">Battle Shonen</text>
+    <text x="136" y="182" fill="#e2e8f0" font-size="19">Sports &amp; Slice of Life</text>
+    <text x="136" y="214" fill="#e2e8f0" font-size="19">Shojo Romance</text>
+    <text x="136" y="246" fill="#e2e8f0" font-size="19">Body Horror (Ito)</text>
+    <text x="136" y="294" fill="#94a3b8" font-size="17">Deepest genre variety</text>
+
+    <rect x="260" y="72" width="212" height="252" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="366" y="108" fill="#38bdf8" font-size="22" font-weight="700">Manhwa (Korea)</text>
+    <text x="366" y="150" fill="#e2e8f0" font-size="19">Gate / Hunter System</text>
+    <text x="366" y="182" fill="#e2e8f0" font-size="19">Regression Isekai</text>
+    <text x="366" y="214" fill="#e2e8f0" font-size="19">Romance Webtoons</text>
+    <text x="366" y="246" fill="#e2e8f0" font-size="19">Psychological Thrillers</text>
+    <text x="366" y="294" fill="#94a3b8" font-size="17">Fast, full-color pacing</text>
+
+    <rect x="490" y="72" width="212" height="252" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="596" y="108" fill="#fbbf24" font-size="22" font-weight="700">Manhua (China)</text>
+    <text x="596" y="150" fill="#e2e8f0" font-size="19">Xianxia Cultivation</text>
+    <text x="596" y="182" fill="#e2e8f0" font-size="19">Wuxia Martial Arts</text>
+    <text x="596" y="214" fill="#e2e8f0" font-size="19">Sect Politics</text>
+    <text x="596" y="246" fill="#e2e8f0" font-size="19">Immortality Realms</text>
+    <text x="596" y="294" fill="#94a3b8" font-size="17">Daoist mythology roots</text>
+
+    <rect x="720" y="72" width="212" height="252" rx="10" fill="#181429" stroke="#64748b" stroke-width="1.5"/>
+    <text x="826" y="108" fill="#e2e8f0" font-size="22" font-weight="700">Comics (USA)</text>
+    <text x="826" y="150" fill="#e2e8f0" font-size="19">Superheroes</text>
+    <text x="826" y="182" fill="#e2e8f0" font-size="19">Graphic Memoir</text>
+    <text x="826" y="214" fill="#e2e8f0" font-size="19">Indie Sci-Fi / Noir</text>
+    <text x="826" y="246" fill="#e2e8f0" font-size="19">Gothic Horror</text>
+    <text x="826" y="294" fill="#94a3b8" font-size="17">Literary &amp; cape traditions</text>
+  </g>
+</svg>

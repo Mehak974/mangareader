@@ -1,13 +1,18 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, getServerSiteIdentity } from "@/lib/seo";
 import LegalNav from "@/components/LegalNav";
 
-export const metadata = buildMetadata({
-  title: "Terms of Service",
-  description: "Terms and conditions for using MangaReader.pro. Please read carefully.",
-  path: "/terms",
-});
+export async function generateMetadata() {
+  const { domain, siteName } = await getServerSiteIdentity();
+  return buildMetadata({
+    title: "Terms of Service",
+    description: `Terms and conditions for using ${siteName} (${domain}). Please read carefully.`,
+    path: "/terms",
+    domain,
+  });
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { domain } = await getServerSiteIdentity();
   return (
     <div className="legal-page">
       <div className="legal-container">
@@ -18,7 +23,7 @@ export default function TermsPage() {
         <section>
           <h2>1. Introduction</h2>
           <p>
-            Welcome to MangaReader.pro. By accessing or using our platform, you agree to be bound by these Terms of Service. This platform was created by a fellow manga/manhwa reader to solve common problems like intrusive ads and poor library management, providing a cleaner, faster reading experience.
+            Welcome to {domain}. By accessing or using our platform, you agree to be bound by these Terms of Service. This platform was created by a fellow manga/manhwa reader to solve common problems like intrusive ads and poor library management, providing a cleaner, faster reading experience.
           </p>
         </section>
 

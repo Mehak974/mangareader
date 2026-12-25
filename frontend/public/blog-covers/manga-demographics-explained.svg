@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d0b1a"/>
+      <stop offset="50%" stop-color="#17122b"/>
+      <stop offset="100%" stop-color="#0b0914"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="280" cy="220" r="220" fill="#a855f7" opacity="0.12"/>
+  <circle cx="920" cy="400" r="220" fill="#ec4899" opacity="0.10"/>
+
+  <g transform="translate(110, 120)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="225" height="330" rx="14" fill="#181429" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="112" y="105" fill="#38bdf8" font-size="30" font-weight="800">SHONEN</text>
+    <text x="112" y="145" fill="#e2e8f0" font-size="21">少年 · Boys 10–18</text>
+    <text x="112" y="210" fill="#94a3b8" font-size="20">Action, Growth</text>
+    <text x="112" y="234" fill="#94a3b8" font-size="20">&amp; Friendship</text>
+
+    <rect x="252" y="0" width="225" height="330" rx="14" fill="#181429" stroke="#a855f7" stroke-width="2.5"/>
+    <text x="364" y="105" fill="#c084fc" font-size="30" font-weight="800">SEINEN</text>
+    <text x="364" y="145" fill="#e2e8f0" font-size="21">青年 · Men 18+</text>
+    <text x="364" y="210" fill="#94a3b8" font-size="20">Creative Risks</text>
+    <text x="364" y="234" fill="#94a3b8" font-size="20">&amp; Depth</text>
+
+    <rect x="504" y="0" width="225" height="330" rx="14" fill="#181429" stroke="#ec4899" stroke-width="2.5"/>
+    <text x="616" y="105" fill="#f472b6" font-size="30" font-weight="800">SHOJO</text>
+    <text x="616" y="145" fill="#e2e8f0" font-size="21">少女 · Girls 10–18</text>
+    <text x="616" y="210" fill="#94a3b8" font-size="20">Emotion, Bonds</text>
+    <text x="616" y="234" fill="#94a3b8" font-size="20">&amp; Interiority</text>
+
+    <rect x="756" y="0" width="225" height="330" rx="14" fill="#181429" stroke="#f59e0b" stroke-width="2.5"/>
+    <text x="868" y="105" fill="#fbbf24" font-size="30" font-weight="800">JOSEI</text>
+    <text x="868" y="145" fill="#e2e8f0" font-size="21">女性 · Women 18+</text>
+    <text x="868" y="210" fill="#94a3b8" font-size="20">Adult Life</text>
+    <text x="868" y="234" fill="#94a3b8" font-size="20">&amp; Relationships</text>
+  </g>
+
+  <text x="600" y="560" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="32" font-weight="700">MANGA DEMOGRAPHICS EXPLAINED</text>
+</svg>

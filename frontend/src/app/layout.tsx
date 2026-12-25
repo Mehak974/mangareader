@@ -24,7 +24,6 @@ import { AppProvider }       from '@/context/AppContext';
 import AnalyticsProvider   from '@/components/AnalyticsProvider';
 import { Toaster }          from 'react-hot-toast';
 import Header               from '@/components/Header';
-import MangaPulsePromoBanner from '@/components/MangaPulsePromoBanner';
 import JsonLd               from '@/components/JsonLd';
 import MaintenanceGuard     from '@/components/MaintenanceGuard';
 import UmamiAnalytics       from '@/components/UmamiAnalytics';
@@ -102,6 +101,8 @@ export async function generateMetadata(): Promise<Metadata> {
       domain = 'mangaread.pro';
     } else if (host.includes('manireader.online') || host.includes('manireader.pro')) {
       domain = 'manireader.online';
+    } else if (host.includes('mangafire.pro')) {
+      domain = 'mangafire.pro';
     }
   } catch {}
 
@@ -123,7 +124,12 @@ export async function generateMetadata(): Promise<Metadata> {
       google: config.ads.googleVerification || undefined,
       other: {
         ...(config.ads.bingVerification ? { 'msvalidate.01': config.ads.bingVerification } : {}),
-        ...(config.ads.hilltopVerification ? { hltp: config.ads.hilltopVerification } : {}),
+        ...(config.ads.hilltopVerification
+          ? {
+              hltp: config.ads.hilltopVerification,
+              [config.ads.hilltopVerification]: config.ads.hilltopVerification,
+            }
+          : {}),
       },
     },
 
@@ -145,13 +151,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
     alternates: {
       canonical: domainUrl,
-      languages: {
-        'x-default': 'https://mangareader.pro',
-        'en': domainUrl,
-        'en-US': 'https://mangareader.pro',
-        'en-GB': 'https://mangaread.pro',
-        'en-CA': 'https://manireader.online',
-      },
     },
 
     robots: {
@@ -217,6 +216,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 root.style.setProperty('--bg-card', '#16171f');
                 root.style.setProperty('--accent-bg', 'rgba(249, 115, 22, 0.1)');
                 root.style.setProperty('--accent-border', 'rgba(249, 115, 22, 0.25)');
+              } else if (h.includes('mangafire.pro') || s.includes('domain=mangafire')) {
+                root.style.setProperty('--accent', '#ff5722');
+                root.style.setProperty('--accent2', '#ff7043');
+                root.style.setProperty('--accent-hover', '#e64a19');
+                root.style.setProperty('--bg-dark', '#0d0e12');
+                root.style.setProperty('--bg-card', '#15171e');
+                root.style.setProperty('--accent-bg', 'rgba(255, 87, 34, 0.1)');
+                root.style.setProperty('--accent-border', 'rgba(255, 87, 34, 0.25)');
               }
             } catch(e) {}
           })();
@@ -298,7 +305,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <AppProvider>
           <MaintenanceGuard>
-            <MangaPulsePromoBanner />
             <Header />
             <Sidebar />
             <MobileNav />

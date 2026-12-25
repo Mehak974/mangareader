@@ -309,6 +309,7 @@ enum ContentStatus {
   DRAFT
   SCHEDULED
   PUBLISHED
+  PUBLISHED_FIXED
   ARCHIVED
 }
 
@@ -329,4 +330,15 @@ enum MessageStatus {
 enum CommentStatus {
   VISIBLE
   HIDDEN
+}
+
+model SeriesCache {
+  slug         String   @id
+  title        String
+  coverImage   String?  @map("cover_image")
+  chapterCount Int?     @map("chapter_count")
+  isAdult      Boolean  @default(false) @map("is_adult")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("series_cache")
 }

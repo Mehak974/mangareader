@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520">
+  <rect width="900" height="520" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="450" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="25" font-weight="700">Manga Panel Reading Order (Right to Left, Top to Bottom)</text>
+
+  <!-- Page Frame -->
+  <rect x="210" y="72" width="480" height="415" rx="10" fill="#181429" stroke="#4c4275" stroke-width="2"/>
+
+  <!-- Row 1: 1 (Right) -> 2 (Left) -->
+  <rect x="460" y="92" width="210" height="115" rx="6" fill="#231c42" stroke="#a855f7" stroke-width="2"/>
+  <rect x="230" y="92" width="210" height="115" rx="6" fill="#1e1936" stroke="#6d28d9" stroke-width="1.5"/>
+
+  <!-- Row 2: 3 (Right) -> 4 (Left) -->
+  <rect x="460" y="222" width="210" height="115" rx="6" fill="#1e1936" stroke="#6d28d9" stroke-width="1.5"/>
+  <rect x="230" y="222" width="210" height="115" rx="6" fill="#1e1936" stroke="#6d28d9" stroke-width="1.5"/>
+
+  <!-- Row 3: 5 (Right) -> 6 (Left) -->
+  <rect x="460" y="352" width="210" height="115" rx="6" fill="#1e1936" stroke="#6d28d9" stroke-width="1.5"/>
+  <rect x="230" y="352" width="210" height="115" rx="6" fill="#1e1936" stroke="#6d28d9" stroke-width="1.5"/>
+
+  <!-- Flow Arrows -->
+  <g stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 540 150 L 365 150"/>
+    <path d="M 378 142 L 363 150 L 378 158"/>
+    <path d="M 540 280 L 365 280"/>
+    <path d="M 378 272 L 363 280 L 378 288"/>
+    <path d="M 540 410 L 365 410"/>
+    <path d="M 378 402 L 363 410 L 378 418"/>
+  </g>
+
+  <!-- Number Badges -->
+  <g font-family="system-ui, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <circle cx="565" cy="150" r="20" fill="#a855f7"/><text x="565" y="156">1</text>
+    <circle cx="335" cy="150" r="20" fill="#7c3aed"/><text x="335" y="156">2</text>
+    <circle cx="565" cy="280" r="20" fill="#7c3aed"/><text x="565" y="286">3</text>
+    <circle cx="335" cy="280" r="20" fill="#7c3aed"/><text x="335" y="286">4</text>
+    <circle cx="565" cy="410" r="20" fill="#7c3aed"/><text x="565" y="416">5</text>
+    <circle cx="335" cy="410" r="20" fill="#7c3aed"/><text x="335" y="416">6</text>
+  </g>
+</svg>

@@ -2,6 +2,7 @@ import { getMangaList } from "@/utils/anilist";
 import BrowseContent from "@/app/browse/BrowseContent";
 import { proxyImage } from "@/utils/api";
 import { buildMetadata, SITE_URL } from "@/lib/seo";
+import { headers } from "next/headers";
 
 export const metadata = buildMetadata({
   title: "Browse Manga — Read Free Online",
@@ -29,6 +30,7 @@ function buildFetchVariables(params) {
     fetchVariables.search = q;
   }
   if (genreParam !== "All") fetchVariables.genre = genreParam;
+  if (params?.country && params.country !== "All") fetchVariables.countryOfOrigin = params.country;
   return fetchVariables;
 }
 
@@ -43,7 +45,20 @@ async function fetchInitialData(params) {
 
 export default async function Browse({ searchParams }) {
   const params = await searchParams;
-  const initialData = await fetchInitialData(params);
+  let domainCountry = undefined;
+  try {
+    const headersList = await headers();
+    const host = headersList.get('x-forwarded-host') || headersList.get('host') || '';
+    if (host.includes('mangaread.pro')) domainCountry = 'KR';
+    else if (host.includes('manireader.online') || host.includes('manireader.pro')) domainCountry = 'CN';
+    else if (host.includes('mangafire.pro')) domainCountry = 'JP';
+  } catch {}
+
+  const mergedParams = {
+    ...params,
+    country: params?.country || domainCountry || "All",
+  };
+  const initialData = await fetchInitialData(mergedParams);
   console.log('[Browse page.js] initialData:', initialData ? { count: initialData.media?.length } : null);
 
   const priorityImages = (initialData?.media || [])
@@ -56,7 +71,7 @@ export default async function Browse({ searchParams }) {
       {priorityImages.map((url) => (
         <link key={url} rel="preload" as="image" href={proxyImage(url, 400)} />
       ))}
-      <BrowseContent initialData={initialData} initialParams={params} />
+      <BrowseContent initialData={initialData} initialParams={mergedParams} />
     </div>
   );
 }

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+  <rect width="960" height="340" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="42" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="25" font-weight="700">Japanese Manga Demographics Matrix</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="30" y="72" width="212" height="236" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="136" y="108" fill="#38bdf8" font-size="23" font-weight="700">Shonen (少年)</text>
+    <text x="136" y="138" fill="#e2e8f0" font-size="19">Boys 10–18</text>
+    <text x="136" y="176" fill="#94a3b8" font-size="17">Shonen Jump, Sunday</text>
+    <text x="136" y="218" fill="#cbd5e1" font-size="17">One Piece, Naruto, JJK</text>
+    <text x="136" y="268" fill="#38bdf8" font-size="17" font-weight="600">Action &amp; Growth</text>
+
+    <rect x="260" y="72" width="212" height="236" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="366" y="108" fill="#c084fc" font-size="23" font-weight="700">Seinen (青年)</text>
+    <text x="366" y="138" fill="#e2e8f0" font-size="19">Men 18+</text>
+    <text x="366" y="176" fill="#94a3b8" font-size="17">Young Jump, Afternoon</text>
+    <text x="366" y="218" fill="#cbd5e1" font-size="17">Berserk, Monster, Vagabond</text>
+    <text x="366" y="268" fill="#c084fc" font-size="17" font-weight="600">Complex &amp; Experimental</text>
+
+    <rect x="490" y="72" width="212" height="236" rx="10" fill="#181429" stroke="#ec4899" stroke-width="1.5"/>
+    <text x="596" y="108" fill="#f472b6" font-size="23" font-weight="700">Shojo (少女)</text>
+    <text x="596" y="138" fill="#e2e8f0" font-size="19">Girls 10–18</text>
+    <text x="596" y="176" fill="#94a3b8" font-size="17">Hana to Yume, Margaret</text>
+    <text x="596" y="218" fill="#cbd5e1" font-size="17">Fruits Basket, Nana, Sailor Moon</text>
+    <text x="596" y="268" fill="#f472b6" font-size="17" font-weight="600">Emotional Depth</text>
+
+    <rect x="720" y="72" width="212" height="236" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="826" y="108" fill="#fbbf24" font-size="23" font-weight="700">Josei (女性)</text>
+    <text x="826" y="138" fill="#e2e8f0" font-size="19">Women 18+</text>
+    <text x="826" y="176" fill="#94a3b8" font-size="17">Feel Young, Kiss, Cocohana</text>
+    <text x="826" y="218" fill="#cbd5e1" font-size="17">Chihayafuru, Nodame Cantabile</text>
+    <text x="826" y="268" fill="#fbbf24" font-size="17" font-weight="600">Mature Slice of Life</text>
+  </g>
+</svg>

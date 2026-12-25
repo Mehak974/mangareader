@@ -27,10 +27,10 @@ const ANILIST_HEADERS = {
 };
 
 const anilistLimiter = new Bottleneck({
-  maxConcurrent: 5,
-  minTime: 700,
-  reservoir: 85,
-  reservoirRefreshAmount: 85,
+  maxConcurrent: 3,
+  minTime: 1500,
+  reservoir: 28,
+  reservoirRefreshAmount: 28,
   reservoirRefreshInterval: 60 * 1000,
   reservoirIncreaseAmount: 0,
   // The old code slept through the 429 retry while still holding one of only 5

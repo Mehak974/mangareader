@@ -1,24 +1,29 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, getServerSiteIdentity } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import LegalNav from "@/components/LegalNav";
 
-export const metadata = buildMetadata({
-  title: "About Us",
-  description: "Learn about MangaReader.pro — built by a manga fan to provide an ad-free, massive library with a clean reading experience.",
-  path: "/about",
-});
+export async function generateMetadata() {
+  const { domain, siteName } = await getServerSiteIdentity();
+  return buildMetadata({
+    title: "About Us",
+    description: `Learn about ${siteName} (${domain}) — built by a manga fan to provide a massive library with a clean reading experience.`,
+    path: "/about",
+    domain,
+  });
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { domain, siteName } = await getServerSiteIdentity();
   return (
     <div className="legal-page">
       <div className="legal-container">
         <LegalNav />
-        <h1>About MangaReader.pro</h1>
+        <h1>About {domain}</h1>
         <p className="legal-subtitle">Built by a reader, for the readers.</p>
         
         <section style={{ marginTop: "2rem" }}>
-          <h2>The Story Behind MangaReader</h2>
+          <h2>The Story Behind {siteName}</h2>
           <p>
             Hi there! I am a massive fan of manhwa, manhua, and webcomics. Like many of you, I spend hours immersed in incredible worlds, leveling systems, and deep storylines. But over the years, I started facing some major frustrations with the platforms available.
           </p>
