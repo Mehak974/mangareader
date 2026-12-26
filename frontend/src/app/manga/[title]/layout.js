@@ -28,6 +28,29 @@ function formatTitle(slug) {
 
 const getMangaData = getMangaServerData;
 
+function clampText(text, max) {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (s.length <= max) return s;
+  let cut = s.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace > max * 0.6) cut = cut.slice(0, lastSpace);
+  return cut.replace(/[,;:\-–—\s]+$/, "") + "…";
+}
+
+function buildTitle(displayTitle, siteName, primaryTemplate) {
+  const maxLen = Math.max(30, 68 - (siteName.length + 3));
+  const candidates = [
+    primaryTemplate,
+    `Read ${displayTitle} Online`,
+    `${displayTitle} Manga`,
+  ];
+  for (const c of candidates) {
+    if (c.length <= maxLen) return c;
+  }
+  const fallback = `${clampText(displayTitle, maxLen - 14)} — Read Online`;
+  return fallback.length <= maxLen ? fallback : clampText(displayTitle, maxLen);
+}
+
 export async function generateMetadata({ params }) {
   const { title: titleSlug } = await params;
   const m = await getMangaData(titleSlug);
@@ -40,33 +63,29 @@ export async function generateMetadata({ params }) {
   const domain = await getRequestDomain();
   const siteName = domain.includes('mangafire') ? 'MangaFire' : domain.includes('mangaread.') ? 'MangaRead' : domain.includes('manireader') ? 'ManiReader' : SITE_NAME;
   const displayTitle = m?.title || formatTitle(titleSlug);
-  const chCount = m?.total_chapters ? Number(m.total_chapters) : null;
-  const chSnippet = chCount && chCount > 0 ? ` (Ch. 1 - ${chCount})` : '';
-
-  const pageTitle = domain.includes('mangafire')
-    ? `${displayTitle}${chSnippet} Free English Scans & Online Reader`
+  const primaryTemplate = domain.includes('mangafire')
+    ? `${displayTitle} — Read Free Online`
     : domain.includes('mangaread.')
-      ? `${displayTitle}${chSnippet} English Chapters - Read Free Online`
+      ? `Read ${displayTitle} English Online`
       : domain.includes('manireader')
-        ? `${displayTitle}${chSnippet} Webtoon & Manga - Read Online Free`
-        : `Read ${displayTitle}${chSnippet} Online Free - Latest English Chapters`;
+        ? `${displayTitle} Webtoon — Read Online`
+        : `Read ${displayTitle} Online Free`;
+  const pageTitle = buildTitle(displayTitle, siteName, primaryTemplate);
 
-  const chDesc = chCount && chCount > 0 ? `chapters 1 through ${chCount}` : 'latest chapter releases';
-  const metaDescription = domain.includes('mangafire')
-    ? (m?.description
-      ? `${m.description.replace(/<[^>]*>/g, '').slice(0, 140).trim()}... Read all chapters of ${displayTitle} (${chDesc}) online for free on MangaFire.`
-      : `Read ${displayTitle} manga online for free with high quality scans and full chapter list on MangaFire Pro.`)
-    : domain.includes('manireader')
-      ? (m?.description
-        ? `${m.description.replace(/<[^>]*>/g, '').slice(0, 140).trim()}... Read ${displayTitle} webtoon scans (${chDesc}) on ManiReader.`
-        : `Read ${displayTitle} webtoon and manga online with high quality chapters and daily updates on ManiReader.`)
-      : domain.includes('mangaread.')
-        ? (m?.description
-          ? `${m.description.replace(/<[^>]*>/g, '').slice(0, 140).trim()}... Read ${displayTitle} (${chDesc}) free on MangaRead.`
-          : `Read all English chapters of ${displayTitle} (${chDesc}) for free on MangaRead with fast page loading.`)
-        : (m?.description
-          ? `${m.description.replace(/<[^>]*>/g, '').slice(0, 140).trim()}... Read ${displayTitle} (${chDesc}) free online with high quality scans on ${siteName}.`
-          : `Read ${displayTitle} manga online for free with high quality scans and full chapter list. Enjoy ${chDesc}, English translations, and daily updates on ${siteName}.`);
+  const cleanDesc = (m?.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  let metaDescription;
+  if (cleanDesc.length >= 30) {
+    let base = `Read ${displayTitle} on ${siteName}. ${cleanDesc}`;
+    if (base.length < 110) {
+      base += " Browse English chapters and latest updates online.";
+    }
+    metaDescription = clampText(base, 155);
+  } else {
+    metaDescription = clampText(
+      `Read ${displayTitle} online free on ${siteName}. Browse the full English chapter list, synopsis, and latest updates.`,
+      155
+    );
+  }
 
   const isNsfw = isExplicitNSFW(
     m?.genres || [],

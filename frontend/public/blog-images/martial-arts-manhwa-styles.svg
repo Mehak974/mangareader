@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+  <rect width="960" height="340" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">Martial Arts Manhwa by Subgenre</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="28" y="76" width="286" height="232" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="171" y="118" fill="#c084fc" font-size="21" font-weight="700">Classical Murim</text>
+    <text x="171" y="166" fill="#e2e8f0" font-size="18">Return of the Mount Hua Sect</text>
+    <text x="171" y="204" fill="#e2e8f0" font-size="18">Legend of the Northern Blade</text>
+    <text x="171" y="242" fill="#e2e8f0" font-size="18">Chronicles of the Demon Faction</text>
+
+    <rect x="337" y="76" width="286" height="232" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="480" y="118" fill="#38bdf8" font-size="21" font-weight="700">Modern &amp; Sci-Fi Murim</text>
+    <text x="480" y="176" fill="#e2e8f0" font-size="18">The Breaker Trilogy</text>
+    <text x="480" y="218" fill="#e2e8f0" font-size="18">Nano Machine • Doctor's Rebirth</text>
+
+    <rect x="646" y="76" width="286" height="232" rx="10" fill="#181429" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="789" y="118" fill="#f87171" font-size="21" font-weight="700">Grounded Combat</text>
+    <text x="789" y="176" fill="#e2e8f0" font-size="18">Viral Hit • Weak Hero</text>
+    <text x="789" y="218" fill="#e2e8f0" font-size="18">Lookism • God of High School</text>
+  </g>
+</svg>

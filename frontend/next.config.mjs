@@ -63,6 +63,16 @@ const nextConfig = {
         destination: "/blog/best-martial-arts-manga-the-art-of-combat-on-the-page",
         permanent: true,
       },
+      {
+        source: "/blog/best-martial-arts-manhwa",
+        destination: "/blog/best-martial-arts-manhwa-korean-comics-where-technique-is-everything",
+        permanent: true,
+      },
+      {
+        source: "/blog/manga-vs-manhwa-vs-manhua-whats-the-difference",
+        destination: "/blog/manga-vs-manhwa-vs-manhua-complete-differences",
+        permanent: true,
+      },
     ];
   },
 
