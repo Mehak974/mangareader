@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { withRole } from '@/lib/api-guard';
+import { invalidateBlogCache } from '@/lib/editorial';
 
 export const POST = withRole("EDITOR", async (req: NextRequest) => {
   try {
@@ -40,6 +41,7 @@ export const POST = withRole("EDITOR", async (req: NextRequest) => {
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
 
+    invalidateBlogCache();
     return NextResponse.json({ success: true, count: ids.length });
   } catch (err) {
     console.error('Bulk update error:', err);

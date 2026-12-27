@@ -33,6 +33,9 @@ import { proxyImage } from "@/utils/api";
 // while still updating in the background when edited.
 export const revalidate = 60;
 
+// ponytail: per-process in-memory cover cache resets on PM2 restart.
+const SERIES_MEM_CACHE = new Map();
+
 function fmtDate(d) {
   if (!d) return "";
   return new Date(d).toLocaleDateString("en-US", {
@@ -87,11 +90,24 @@ export default async function BlogPost({ params }) {
 
   const mangaMap = {};
   if (referencedSlugs.length > 0) {
-    const cached = await prisma.seriesCache.findMany({
-      where: { slug: { in: referencedSlugs } },
-    });
-    for (const c of cached) {
-      mangaMap[c.slug] = c;
+    const dbMissSlugs = [];
+    for (const slug of referencedSlugs) {
+      const mem = SERIES_MEM_CACHE.get(slug);
+      if (mem) {
+        mangaMap[slug] = mem;
+      } else {
+        dbMissSlugs.push(slug);
+      }
+    }
+
+    if (dbMissSlugs.length > 0) {
+      const cached = await prisma.seriesCache.findMany({
+        where: { slug: { in: dbMissSlugs } },
+      });
+      for (const c of cached) {
+        mangaMap[c.slug] = c;
+        SERIES_MEM_CACHE.set(c.slug, c);
+      }
     }
 
     const missingSlugs = referencedSlugs.filter((s) => !mangaMap[s]);
@@ -121,6 +137,7 @@ export default async function BlogPost({ params }) {
                 isAdult: Boolean(media.isAdult),
               };
               mangaMap[slug] = row;
+              SERIES_MEM_CACHE.set(slug, row);
               toInsert.push(row);
             }
           } catch {

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360">
+  <rect width="960" height="360" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">The 4 Global Comics Traditions at a Glance</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="30" y="74" width="436" height="122" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="248" y="108" fill="#c084fc" font-size="21" font-weight="700">Manga (Japan)</text>
+    <text x="248" y="140" fill="#cbd5e1" font-size="17">Right-to-Left • Black &amp; White</text>
+    <text x="248" y="170" fill="#e2e8f0" font-size="17">Demon Slayer • Attack on Titan • Berserk</text>
+
+    <rect x="494" y="74" width="436" height="122" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="712" y="108" fill="#38bdf8" font-size="21" font-weight="700">Manhwa (Korea)</text>
+    <text x="712" y="140" fill="#cbd5e1" font-size="17">Vertical Scroll • Full Color</text>
+    <text x="712" y="170" fill="#e2e8f0" font-size="17">Solo Leveling • Tower of God • True Beauty</text>
+
+    <rect x="30" y="214" width="436" height="122" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="248" y="248" fill="#fbbf24" font-size="21" font-weight="700">Manhua (China)</text>
+    <text x="248" y="280" fill="#cbd5e1" font-size="17">Vertical / LTR • Full Color</text>
+    <text x="248" y="310" fill="#e2e8f0" font-size="17">Battle Through the Heavens • Martial Peak</text>
+
+    <rect x="494" y="214" width="436" height="122" rx="10" fill="#181429" stroke="#10b981" stroke-width="1.5"/>
+    <text x="712" y="248" fill="#34d399" font-size="21" font-weight="700">American Comics</text>
+    <text x="712" y="280" fill="#cbd5e1" font-size="17">Left-to-Right • Full Color</text>
+    <text x="712" y="310" fill="#e2e8f0" font-size="17">Saga • Maus • Watchmen • Invincible</text>
+  </g>
+</svg>

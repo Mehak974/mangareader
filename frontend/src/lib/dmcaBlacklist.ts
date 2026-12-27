@@ -547,6 +547,15 @@ export const BLOCKED_MANGA_SLUGS = new Set<string>([
   'assassin-cinderella',
   'my-favorite-vtuber-is-scary-irl',
   'god-of-blackfield',
+  'my-wife-waited-in-the-wheat-fields',
+  'the-merman-trapped-in-my-lake',
+  'robber-x-lover',
+  'kiss-me-if-you-can',
+  'pokemon-adventures-heartgold-soulsilver',
+  'father-i-dont-want-this-marriage',
+  'father-i-don-t-want-this-marriage',
+  'chibi-vampire',
+  'not-simple',
 ]);
 
 export function isBlockedManga(slugOrTitle?: string | null): boolean {

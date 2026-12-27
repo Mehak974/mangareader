@@ -65,8 +65,16 @@ export const ARTICLE_CARD_SELECT = {
   category: { select: { name: true, slug: true } },
 } satisfies Prisma.ArticleSelect;
 
-/** Published articles for public listing, newest first. Optional type/category filter. */
-export const listPublishedArticles = cache(async function listPublishedArticles(opts?: {
+// ponytail: per-process in-memory cache; invalidated on admin writes & PM2 restart (move to Redis if multi-instance).
+const BLOG_LIST_CACHE = new Map<string, Awaited<ReturnType<typeof queryPublishedArticles>>>();
+const BLOG_POST_CACHE = new Map<string, NonNullable<Awaited<ReturnType<typeof queryPublishedArticle>>>>();
+
+export function invalidateBlogCache() {
+  BLOG_LIST_CACHE.clear();
+  BLOG_POST_CACHE.clear();
+}
+
+async function queryPublishedArticles(opts?: {
   contentType?: ContentType;
   categorySlug?: string;
   categorySlugs?: string[];
@@ -91,6 +99,29 @@ export const listPublishedArticles = cache(async function listPublishedArticles(
     prisma.article.count({ where }),
   ]);
   return { items, total };
+}
+
+/** Published articles for public listing, newest first. Optional type/category filter. */
+export const listPublishedArticles = cache(async function listPublishedArticles(opts?: {
+  contentType?: ContentType;
+  categorySlug?: string;
+  categorySlugs?: string[];
+  take?: number;
+  skip?: number;
+}) {
+  const key = JSON.stringify({
+    contentType: opts?.contentType ?? null,
+    categorySlug: opts?.categorySlug ?? null,
+    categorySlugs: opts?.categorySlugs ? [...opts.categorySlugs].sort() : null,
+    take: opts?.take ?? 24,
+    skip: opts?.skip ?? 0,
+  });
+  const cached = BLOG_LIST_CACHE.get(key);
+  if (cached) return cached;
+
+  const result = await queryPublishedArticles(opts);
+  BLOG_LIST_CACHE.set(key, result);
+  return result;
 });
 
 /** Resolve tag slugs to connect clauses, creating any that don't exist yet. */
@@ -185,6 +216,7 @@ export async function createArticle(input: ArticleInput, createdById: string) {
     },
     select: { id: true, slug: true },
   });
+  invalidateBlogCache();
   if (article && (input.status === "PUBLISHED" || input.status === "PUBLISHED_FIXED")) {
     void submitUrlToIndexNow(`${SITE_URL}/blog/${article.slug}`);
   }
@@ -237,6 +269,7 @@ export async function updateArticle(id: string, input: ArticleInput) {
     },
     select: { id: true, slug: true },
   });
+  invalidateBlogCache();
   if (article && (input.status === "PUBLISHED" || input.status === "PUBLISHED_FIXED")) {
     void submitUrlToIndexNow(`${SITE_URL}/blog/${article.slug}`);
   }
@@ -246,6 +279,7 @@ export async function updateArticle(id: string, input: ArticleInput) {
 /** Delete an article (cascades to its review). */
 export async function deleteArticle(id: string) {
   await prisma.article.delete({ where: { id } }).catch(() => {});
+  invalidateBlogCache();
 }
 
 export async function getAdminArticleCounts() {
@@ -338,8 +372,7 @@ export async function getAdminArticle(id: string) {
   return { ...article, tags: article.ArticleToArticleTag.map((r) => r.article_tags) };
 }
 
-/** A single published article by slug (public detail). Increments view count. */
-export const getPublishedArticle = cache(async function getPublishedArticle(slug: string) {
+async function queryPublishedArticle(slug: string) {
   const article = await prisma.article.findFirst({
     where: { slug, status: { in: ["PUBLISHED", "PUBLISHED_FIXED"] }, publishedAt: { lte: new Date() } },
     include: {
@@ -351,4 +384,14 @@ export const getPublishedArticle = cache(async function getPublishedArticle(slug
   });
   if (!article) return null;
   return { ...article, tags: article.ArticleToArticleTag.map((r) => r.article_tags) };
+}
+
+/** A single published article by slug (public detail). */
+export const getPublishedArticle = cache(async function getPublishedArticle(slug: string) {
+  const cached = BLOG_POST_CACHE.get(slug);
+  if (cached) return cached;
+
+  const result = await queryPublishedArticle(slug);
+  if (result) BLOG_POST_CACHE.set(slug, result);
+  return result;
 });

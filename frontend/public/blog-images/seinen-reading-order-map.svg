@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+  <rect width="960" height="340" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">6 Landmark Seinen Manga: Status &amp; Entry Guide</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="28" y="76" width="286" height="232" rx="10" fill="#181429" stroke="#34d399" stroke-width="1.5"/>
+    <text x="171" y="118" fill="#34d399" font-size="21" font-weight="700">Completed Epics</text>
+    <text x="171" y="168" fill="#e2e8f0" font-size="18">Vinland Saga (July 2025)</text>
+    <text x="171" y="206" fill="#e2e8f0" font-size="18">Monster (18 Vols + Novel)</text>
+    <text x="171" y="244" fill="#cbd5e1" font-size="18">Start Ch. 1 → Finish Clean</text>
+
+    <rect x="337" y="76" width="286" height="232" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="480" y="118" fill="#c084fc" font-size="21" font-weight="700">Ongoing Giants</text>
+    <text x="480" y="168" fill="#e2e8f0" font-size="18">Berserk (Eastern Exile)</text>
+    <text x="480" y="206" fill="#e2e8f0" font-size="18">Kingdom (810+ Chapters)</text>
+    <text x="480" y="244" fill="#cbd5e1" font-size="17">One-Punch Man (Manga vs Web)</text>
+
+    <rect x="646" y="76" width="286" height="232" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="789" y="118" fill="#fbbf24" font-size="21" font-weight="700">Essential Hiatus Read</text>
+    <text x="789" y="168" fill="#e2e8f0" font-size="18">Vagabond (37 Vols / 327 Ch)</text>
+    <text x="789" y="206" fill="#e2e8f0" font-size="18">+ Exhibition Epilogue</text>
+    <text x="789" y="244" fill="#cbd5e1" font-size="18">Still Essential Masterpiece</text>
+  </g>
+</svg>

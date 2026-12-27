@@ -73,6 +73,141 @@ const nextConfig = {
         destination: "/blog/manga-vs-manhwa-vs-manhua-complete-differences",
         permanent: true,
       },
+      {
+        source: "/blog/upcoming-manga-to-watch-in-2026",
+        destination: "/blog/most-anticipated-new-manga-series-in-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/upcoming-manhwa-to-watch-in-2026",
+        destination: "/blog/most-anticipated-new-manhwa-series-in-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/how-to-start-reading-manga-a-complete-beginners-guide",
+        destination: "/blog/how-to-start-reading-manga-manhwa-manhua",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-cultivation-in-manhua-explained",
+        destination: "/blog/wuxia-vs-xianxia-vs-xuanhuan-whats-the-difference",
+        permanent: true,
+      },
+      {
+        source: "/blog/attack-on-titan-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/black-clover-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/bleach-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/blue-exorcist-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/chainsaw-man-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/d-gray-man-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/demon-slayer-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/dr-stone-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/fire-force-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/fullmetal-alchemist-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/gintama-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/hunter-hunter-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/jujutsu-kaisen-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/magi-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/my-hero-academia-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/noragami-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/seven-deadly-sins-reading-order-guide",
+        destination: "/blog/complete-shonen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/berserk-reading-order-guide",
+        destination: "/blog/complete-seinen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/kingdom-reading-order-guide",
+        destination: "/blog/complete-seinen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/monster-reading-order-guide",
+        destination: "/blog/complete-seinen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/one-punch-man-reading-order-guide",
+        destination: "/blog/complete-seinen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/vagabond-reading-guide",
+        destination: "/blog/complete-seinen-manga-reading-order-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/vinland-saga-reading-order-guide",
+        destination: "/blog/complete-seinen-manga-reading-order-guide",
+        permanent: true,
+      },
     ];
   },
 
@@ -158,6 +293,19 @@ const nextConfig = {
         source: "/dmca",
         headers: [
           { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+        ],
+      },
+      // Blog index & posts: cache at CDN until purged on deploy; browsers revalidate hourly
+      {
+        source: "/blog",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=3600, s-maxage=31536000, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/blog/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=3600, s-maxage=31536000, stale-while-revalidate=86400" },
         ],
       },
     ];
