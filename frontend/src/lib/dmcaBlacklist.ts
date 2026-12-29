@@ -556,6 +556,9 @@ export const BLOCKED_MANGA_SLUGS = new Set<string>([
   'father-i-don-t-want-this-marriage',
   'chibi-vampire',
   'not-simple',
+  'youngest-sister-in-law-in-a-tragic-reverse-harem',
+  'i-became-the-male-leads-youngest-sister-in-law-in-a-ruined-harem',
+  'the-flower-that-swallowed-the-beast',
 ]);
 
 export function isBlockedManga(slugOrTitle?: string | null): boolean {

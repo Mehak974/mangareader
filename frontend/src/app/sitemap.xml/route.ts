@@ -16,7 +16,8 @@ const CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
 };
 
-const NSFW_SLUG_RE = /(?:^|-)(cum|sex|hentai|porn|milf|incest|ntr|rape|ecchi|erotic|blowjob|creampie|gangbang|boobs|tits|dick|pussy|fuck|slut|whore|bitch|femdom|bondage|yuri-h|yaoi-h)(?:-|$)/i;
+const NSFW_SLUG_RE = /(?:^|-)(cum|cumdump|sex|sexual|sexy|hentai|porn|milf|incest|ntr|rape|ecchi|erotic|eroge|blowjob|creampie|gangbang|boobs|tits|dick|pussy|fuck|fucked|fucking|slut|slutty|whore|bitch|femdom|bondage|doms|breeder|saimin|hypnotic|explicit|loli|shota|stepmom|yuri-h|yaoi-h)(?:-|$)/i;
+const JUNK_SLUG_RE = /^(?:\d+|slug-name)$/i;
 
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([
@@ -196,11 +197,30 @@ async function buildSitemapXml(domain: string): Promise<string> {
   }
 
   const seenMangaSlugs = new Set<string>();
+  const metaKeys = new Set(Object.keys(seriesMeta).map((k) => k.toLowerCase()));
 
-  // 2.5 Priority curated series from meta data.json
+  // 2.5 Domain-focused manga pool sorted by popularity desc so clean flagships lead the sitemap
+  if (Array.isArray(topManga)) {
+    const sortedManga = [...topManga].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+    for (const m of sortedManga) {
+      if (!m.title) continue;
+      const slug = m.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      if (!slug || seenMangaSlugs.has(slug) || isBlockedManga(slug) || NSFW_SLUG_RE.test(slug) || JUNK_SLUG_RE.test(slug)) continue;
+      if (!isMangaOwnedByDomain(slug, domain, { country: m.country, popularity: m.popularity })) continue;
+      seenMangaSlugs.add(slug);
+
+      xml += `  <url>\n`;
+      xml += `    <loc>${siteUrl}/manga/${slug}</loc>\n`;
+      xml += `    <changefreq>daily</changefreq>\n`;
+      xml += `    <priority>${metaKeys.has(slug) ? '0.9' : '0.8'}</priority>\n`;
+      xml += `  </url>\n`;
+    }
+  }
+
+  // 3. Remaining clean curated series from meta data.json
   for (const slug of Object.keys(seriesMeta)) {
     const normalized = slug.toLowerCase();
-    if (!normalized || seenMangaSlugs.has(normalized) || isBlockedManga(slug)) continue;
+    if (!normalized || seenMangaSlugs.has(normalized) || isBlockedManga(slug) || NSFW_SLUG_RE.test(normalized) || JUNK_SLUG_RE.test(normalized)) continue;
     seenMangaSlugs.add(normalized);
     xml += `  <url>\n`;
     xml += `    <loc>${siteUrl}/manga/${encodeURIComponent(slug)}</loc>\n`;
@@ -208,23 +228,6 @@ async function buildSitemapXml(domain: string): Promise<string> {
     xml += `    <changefreq>daily</changefreq>\n`;
     xml += `    <priority>0.9</priority>\n`;
     xml += `  </url>\n`;
-  }
-
-  // 3. Domain-focused manga pool (deduplicated, no fake per-request lastmod)
-  if (Array.isArray(topManga)) {
-    for (const m of topManga) {
-      if (!m.title) continue;
-      const slug = m.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      if (!slug || seenMangaSlugs.has(slug) || isBlockedManga(slug) || NSFW_SLUG_RE.test(slug)) continue;
-      if (!isMangaOwnedByDomain(slug, domain, { country: m.country, popularity: m.popularity })) continue;
-      seenMangaSlugs.add(slug);
-
-      xml += `  <url>\n`;
-      xml += `    <loc>${siteUrl}/manga/${slug}</loc>\n`;
-      xml += `    <changefreq>daily</changefreq>\n`;
-      xml += `    <priority>0.8</priority>\n`;
-      xml += `  </url>\n`;
-    }
   }
 
   xml += `</urlset>`;

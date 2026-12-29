@@ -74,16 +74,11 @@ export default function BrowseContent({ initialData, initialParams }) {
   const perPage = 36;
   const isInitialRender = useRef(true);
 
+  const lastSyncedQsRef = useRef(searchParams.toString());
+
   const changePage = (newPage) => {
     const targetPage = Math.max(1, newPage);
     setPage(targetPage);
-    const params = new URLSearchParams(searchParams.toString());
-    if (targetPage > 1) {
-      params.set("page", String(targetPage));
-    } else {
-      params.delete("page");
-    }
-    router.push(`/browse?${params.toString()}`, { scroll: true });
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -91,6 +86,10 @@ export default function BrowseContent({ initialData, initialParams }) {
 
   // Sync URL params to state (for client-side navigation)
   useEffect(() => {
+    const currentQs = searchParams.toString();
+    if (currentQs === lastSyncedQsRef.current) return;
+    lastSyncedQsRef.current = currentQs;
+
     const sortParam = (searchParams.get("sort") || "").toLowerCase();
     if (sortParam === "latest") setSort("New Releases");
     else if (sortParam === "completed") setSort("Completed");
@@ -120,9 +119,7 @@ export default function BrowseContent({ initialData, initialParams }) {
 
     const pageParam = parseInt(searchParams.get("page") || "1", 10);
     const targetPage = pageParam > 0 ? pageParam : 1;
-    if (targetPage !== page) {
-      setPage(targetPage);
-    }
+    setPage(targetPage);
   }, [searchParams, setSearchQuery]);
 
   const urlSyncMountRef = useRef(true);
@@ -135,7 +132,7 @@ export default function BrowseContent({ initialData, initialParams }) {
     const params = new URLSearchParams();
     if (activeGenre && activeGenre !== "All") params.set("genre", activeGenre);
     if (country && country !== "All") params.set("country", country);
-    if (status && status !== "All Statuses") params.set("status", status);
+    if (status && status !== "All Statuses") params.set("status", status.toLowerCase());
     if (sort === "New Releases") params.set("sort", "latest");
     else if (sort === "Top Rated") params.set("sort", "top");
     else if (sort === "A–Z") params.set("sort", "az");
@@ -146,13 +143,11 @@ export default function BrowseContent({ initialData, initialParams }) {
     if (page > 1) params.set("page", String(page));
 
     const qs = params.toString();
+    if (qs === lastSyncedQsRef.current) return;
+    lastSyncedQsRef.current = qs;
     const nextUrl = qs ? `/browse?${qs}` : "/browse";
-    const currentQs = searchParams.toString();
-    const currentUrl = currentQs ? `/browse?${currentQs}` : "/browse";
-    if (nextUrl !== currentUrl) {
-      router.replace(nextUrl, { scroll: false });
-    }
-  }, [sort, status, activeGenre, year, rating, country, searchQuery, page, router, searchParams]);
+    router.replace(nextUrl, { scroll: false });
+  }, [sort, status, activeGenre, year, rating, country, searchQuery, page, router]);
 
   const filterMountRef = useRef(true);
   // Reset to page 1 when any filter changes (after initial mount)

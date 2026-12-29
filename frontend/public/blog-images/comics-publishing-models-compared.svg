@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+  <rect width="960" height="340" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">Four Global Comics Publishing Pipelines Compared</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="24" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="129" y="118" fill="#c084fc" font-size="20" font-weight="700">Japan (Manga)</text>
+    <text x="129" y="166" fill="#e2e8f0" font-size="17">Magazine Serialization</text>
+    <text x="129" y="204" fill="#cbd5e1" font-size="17">Reader Poll Rankings</text>
+    <text x="129" y="242" fill="#cbd5e1" font-size="17">Mangaka + Assistants</text>
+
+    <rect x="258" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="363" y="118" fill="#38bdf8" font-size="20" font-weight="700">Korea (Manhwa)</text>
+    <text x="363" y="166" fill="#e2e8f0" font-size="17">Open Webtoon Platforms</text>
+    <text x="363" y="204" fill="#cbd5e1" font-size="17">Freemium Coin Model</text>
+    <text x="363" y="242" fill="#cbd5e1" font-size="17">Novel → Webtoon</text>
+
+    <rect x="492" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#34d399" stroke-width="1.5"/>
+    <text x="597" y="118" fill="#34d399" font-size="20" font-weight="700">China (Manhua)</text>
+    <text x="597" y="166" fill="#e2e8f0" font-size="17">Qidian Web Novels</text>
+    <text x="597" y="204" fill="#cbd5e1" font-size="17">Full-Color Art Studios</text>
+    <text x="597" y="242" fill="#cbd5e1" font-size="17">Manhua → Donghua</text>
+
+    <rect x="726" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="831" y="118" fill="#fbbf24" font-size="20" font-weight="700">America (Comics)</text>
+    <text x="831" y="166" fill="#e2e8f0" font-size="17">Direct Shop Issues</text>
+    <text x="831" y="204" fill="#cbd5e1" font-size="17">Bookstore Trade OGNs</text>
+    <text x="831" y="242" fill="#cbd5e1" font-size="17">Work-for-Hire vs Indie</text>
+  </g>
+</svg>
