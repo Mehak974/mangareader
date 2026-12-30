@@ -73,13 +73,9 @@ function slugBucket(slug: string, mod = 100): number {
   return (hash >>> 0) % mod;
 }
 
-/** 60% of blogs belong to mangareader.pro; remaining 40% split equally across the 3 sisters. */
-export function getBlogOwnerDomain(slug: string): string {
-  const clean = String(slug || "").toLowerCase().trim();
-  if (!clean) return "mangareader.pro";
-  const bucket = slugBucket(clean, 100);
-  if (bucket < 60) return "mangareader.pro";
-  return SISTER_DOMAINS[(bucket - 60) % SISTER_DOMAINS.length];
+/** All editorial blog articles belong exclusively to mangareader.pro. */
+export function getBlogOwnerDomain(_slug: string): string {
+  return "mangareader.pro";
 }
 
 export function isBlogOwnedByDomain(slug: string, domain?: string | null): boolean {
@@ -159,7 +155,7 @@ export function buildMetadata({
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const activeDomain = domain || (SITE_URL ? new URL(SITE_URL).host : "mangareader.pro");
   const domainUrl = `https://${activeDomain}`;
-  const canonicalUrl = `${domainUrl}${cleanPath}`;
+  const canonicalUrl = `https://mangareader.pro${cleanPath}`;
   const imageUrl = image?.startsWith("http") ? image : `${domainUrl}${image?.startsWith("/") ? image : `/${image}`}`;
   const siteName = getDomainSiteName(activeDomain);
 
@@ -168,7 +164,7 @@ export function buildMetadata({
     title,
     description,
     alternates: {
-      canonical: domain ? canonicalUrl : cleanPath,
+      canonical: canonicalUrl,
     },
     openGraph: {
       type,

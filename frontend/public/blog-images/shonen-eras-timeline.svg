@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340">
+  <rect width="960" height="340" rx="14" fill="#110e1c" stroke="#2d2645" stroke-width="2"/>
+  <text x="480" y="46" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="26" font-weight="700">How Shonen Manga Evolved Across Five Decades</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="24" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="129" y="118" fill="#c084fc" font-size="19" font-weight="700">1980s–90s</text>
+    <text x="129" y="166" fill="#e2e8f0" font-size="17">Dragon Ball • Saint Seiya</text>
+    <text x="129" y="204" fill="#cbd5e1" font-size="17">Yu Yu Hakusho • Slam Dunk</text>
+    <text x="129" y="242" fill="#cbd5e1" font-size="17">Battle &amp; Character Roots</text>
+
+    <rect x="258" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="363" y="118" fill="#38bdf8" font-size="19" font-weight="700">2000s Big Three</text>
+    <text x="363" y="166" fill="#e2e8f0" font-size="17">One Piece • Naruto • Bleach</text>
+    <text x="363" y="204" fill="#cbd5e1" font-size="17">Global Mainstream Boom</text>
+    <text x="363" y="242" fill="#cbd5e1" font-size="17">Long-Form World-Building</text>
+
+    <rect x="492" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#34d399" stroke-width="1.5"/>
+    <text x="597" y="118" fill="#34d399" font-size="19" font-weight="700">2010s Tighter Arcs</text>
+    <text x="597" y="166" fill="#e2e8f0" font-size="17">MHA • Demon Slayer</text>
+    <text x="597" y="204" fill="#cbd5e1" font-size="17">Attack on Titan • Haikyuu!!</text>
+    <text x="597" y="242" fill="#cbd5e1" font-size="17">Seasonal Anime Synergy</text>
+
+    <rect x="726" y="76" width="210" height="232" rx="10" fill="#181429" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="831" y="118" fill="#fbbf24" font-size="19" font-weight="700">2020s Subversion</text>
+    <text x="831" y="166" fill="#e2e8f0" font-size="17">JJK • Chainsaw Man</text>
+    <text x="831" y="204" fill="#cbd5e1" font-size="17">Blue Lock • Jump+</text>
+    <text x="831" y="242" fill="#cbd5e1" font-size="17">Darker, Faster Stakes</text>
+  </g>
+</svg>

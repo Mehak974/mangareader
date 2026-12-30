@@ -4,6 +4,14 @@ import { prisma } from "@/lib/prisma";
 const MANGA_CACHE = new Map();
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
+function normalizeDisplayTitle(t) {
+  const s = String(t || "").trim();
+  if (s && /[a-z]/.test(s) && s === s.toLowerCase()) {
+    return s.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  }
+  return s;
+}
+
 export const getMangaServerData = cache(async (titleSlug) => {
   if (!titleSlug) return null;
   const cached = MANGA_CACHE.get(titleSlug);
@@ -116,7 +124,7 @@ export const getMangaServerData = cache(async (titleSlug) => {
   const result = m
     ? {
         ...m,
-        title: meta?.english_title || m.title,
+        title: normalizeDisplayTitle(meta?.english_title || m.title),
         englishTitle: meta?.english_title || "",
         romajiTitle: meta?.romaji_title || m.title || "",
         synonyms: parsedSynonyms,

@@ -91,7 +91,7 @@ const MirrorSpillover = dynamic(() => import('@/components/MirrorSpillover'));
 const AAdsBanner      = dynamic(() => import('@/components/AAdsBanner'));
 const AdScriptLoader  = dynamic(() => import('@/components/AdScriptLoader'));
 
-// ── Dynamic root metadata (self-canonicalizes to avoid cross-domain duplicate penalties) ─────
+// ── Dynamic root metadata (all domains canonicalize to https://mangareader.pro to consolidate ranking signals) ─────
 export async function generateMetadata(): Promise<Metadata> {
   let domain = 'mangareader.pro';
   try {
@@ -150,7 +150,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
 
     alternates: {
-      canonical: domainUrl,
+      canonical: 'https://mangareader.pro',
     },
 
     robots: {
