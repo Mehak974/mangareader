@@ -36,17 +36,20 @@ async function loadHomeSections(domain, countryOfOrigin) {
   if (cached && (Date.now() - cached.ts < HOME_CACHE_TTL_MS)) {
     return cached.data;
   }
-  if (cached && !HOME_INFLIGHT.has(key)) {
-    // Stale-while-revalidate: return cached immediately and refresh in background
-    const bg = fetchHomeDataFresh(domain, countryOfOrigin)
-      .then((data) => {
-        if (data.popularNow.length || data.trending.length) {
-          HOME_CACHE.set(key, { data, ts: Date.now() });
-        }
-      })
-      .catch(() => {})
-      .finally(() => HOME_INFLIGHT.delete(key));
-    HOME_INFLIGHT.set(key, bg);
+  if (cached) {
+    // Stale-while-revalidate: always return cached immediately and refresh in background
+    if (!HOME_INFLIGHT.has(key)) {
+      const bg = fetchHomeDataFresh(domain, countryOfOrigin)
+        .then((data) => {
+          if (data.popularNow.length || data.trending.length) {
+            HOME_CACHE.set(key, { data, ts: Date.now() });
+          }
+          return data;
+        })
+        .catch(() => cached.data)
+        .finally(() => HOME_INFLIGHT.delete(key));
+      HOME_INFLIGHT.set(key, bg);
+    }
     return cached.data;
   }
 
@@ -59,6 +62,7 @@ async function loadHomeSections(domain, countryOfOrigin) {
         }
         return data;
       })
+      .catch(() => ({ popularNow: [], trending: [], popularOverall: [], recentlyAdded: [] }))
       .finally(() => HOME_INFLIGHT.delete(key));
     HOME_INFLIGHT.set(key, inflight);
   }
