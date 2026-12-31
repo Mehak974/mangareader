@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <defs>
+    <linearGradient id="ubg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0b14"/>
+      <stop offset="100%" stop-color="#1a1430"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="460" rx="16" fill="url(#ubg)" stroke="#2d2645" stroke-width="2"/>
+  <text x="600" y="56" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="29" font-weight="800">Naoki Urasawa Recommended Reading Order Path</text>
+  <text x="600" y="88" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="17">Start tight and accessible, then expand into his sprawling multi-timeline mysteries</text>
+
+  <line x1="120" y1="242" x2="1080" y2="242" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <!-- 1 -->
+    <rect x="28" y="132" width="208" height="190" rx="14" fill="#181429" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="132" y="172" fill="#38bdf8" font-size="15" font-weight="800">STEP 1 • START HERE</text>
+    <text x="132" y="210" fill="#f8fafc" font-size="22" font-weight="800">Monster</text>
+    <text x="132" y="242" fill="#cbd5e1" font-size="15">18 Volumes</text>
+    <text x="132" y="276" fill="#94a3b8" font-size="13">Best introduction</text>
+    <text x="132" y="296" fill="#94a3b8" font-size="13">74-ep Madhouse anime</text>
+
+    <!-- 2 -->
+    <rect x="260" y="132" width="208" height="190" rx="14" fill="#181429" stroke="#34d399" stroke-width="2"/>
+    <text x="364" y="172" fill="#34d399" font-size="15" font-weight="800">STEP 2 • CONCISE</text>
+    <text x="364" y="210" fill="#f8fafc" font-size="22" font-weight="800">Pluto</text>
+    <text x="364" y="242" fill="#cbd5e1" font-size="15">8 Volumes</text>
+    <text x="364" y="276" fill="#94a3b8" font-size="13">Astro Boy noir thriller</text>
+    <text x="364" y="296" fill="#94a3b8" font-size="13">2023 Netflix series</text>
+
+    <!-- 3 -->
+    <rect x="492" y="132" width="216" height="190" rx="14" fill="#181429" stroke="#a855f7" stroke-width="2"/>
+    <text x="600" y="172" fill="#c084fc" font-size="15" font-weight="800">STEP 3 • EPIC</text>
+    <text x="600" y="208" fill="#f8fafc" font-size="18" font-weight="800">20th + 21st Century Boys</text>
+    <text x="600" y="242" fill="#cbd5e1" font-size="15">22 + 2 Volumes (24)</text>
+    <text x="600" y="276" fill="#94a3b8" font-size="13">Multi-timeline mystery</text>
+    <text x="600" y="296" fill="#94a3b8" font-size="13">Global cult conspiracy</text>
+
+    <!-- 4 -->
+    <rect x="732" y="132" width="208" height="190" rx="14" fill="#181429" stroke="#fbbf24" stroke-width="2"/>
+    <text x="836" y="172" fill="#fbbf24" font-size="15" font-weight="800">STEP 4 • EPISODIC</text>
+    <text x="836" y="210" fill="#f8fafc" font-size="20" font-weight="800">Master Keaton</text>
+    <text x="836" y="242" fill="#cbd5e1" font-size="15">18 Volumes</text>
+    <text x="836" y="276" fill="#94a3b8" font-size="13">Lighter puzzle cases</text>
+    <text x="836" y="296" fill="#94a3b8" font-size="13">w/ Hokusei Katsushika</text>
+
+    <!-- 5 -->
+    <rect x="964" y="132" width="208" height="190" rx="14" fill="#181429" stroke="#f43f5e" stroke-width="2"/>
+    <text x="1068" y="172" fill="#fb7185" font-size="15" font-weight="800">STEP 5 • DEEP DIVE</text>
+    <text x="1068" y="210" fill="#f8fafc" font-size="22" font-weight="800">Billy Bat</text>
+    <text x="1068" y="242" fill="#cbd5e1" font-size="15">20 Volumes</text>
+    <text x="1068" y="276" fill="#94a3b8" font-size="13">Co-created w/ T. Nagasaki</text>
+    <text x="1068" y="296" fill="#94a3b8" font-size="13">Experimental history</text>
+  </g>
+
+  <text x="600" y="400" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">Bonus classic: Yawara! (29 Volumes, 1986–1993) — Urasawa&apos;s breakthrough judo sports manga</text>
+</svg>

@@ -193,6 +193,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={organizationSchema()} />
         <JsonLd data={websiteSchema()} />
 
+        {/* Ahrefs Web Analytics */}
+        <script src="https://analytics.ahrefs.com/analytics.js" data-key="Fa0DzEqSYJFzCbTroXlhVA" async />
+
         {/* CSS custom properties & instant domain theme detector */}
         <script dangerouslySetInnerHTML={{ __html: `
           (function() {

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440">
+  <defs>
+    <linearGradient id="rbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0b14"/>
+      <stop offset="100%" stop-color="#1a1430"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="440" rx="16" fill="url(#rbg)" stroke="#2d2645" stroke-width="2"/>
+  <text x="600" y="56" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="28" font-weight="800">Romance Comedy Manga Confession Pacing &amp; Tone</text>
+  <text x="600" y="88" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="17">All five featured series are complete — pick the pacing style that matches your mood</text>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <!-- Horimiya -->
+    <rect x="28" y="128" width="212" height="222" rx="14" fill="#181429" stroke="#34d399" stroke-width="2.5"/>
+    <text x="134" y="166" fill="#34d399" font-size="14" font-weight="800">VERY EARLY</text>
+    <text x="134" y="206" fill="#f8fafc" font-size="22" font-weight="800">Horimiya</text>
+    <text x="134" y="242" fill="#cbd5e1" font-size="15">Relationship-focused</text>
+    <text x="134" y="272" fill="#94a3b8" font-size="14">Cozy domestic warmth</text>
+    <text x="134" y="316" fill="#6ee7b7" font-size="13" font-weight="700">COMPLETED</text>
+
+    <!-- My Dress-Up Darling -->
+    <rect x="260" y="128" width="216" height="222" rx="14" fill="#181429" stroke="#ec4899" stroke-width="2.5"/>
+    <text x="368" y="166" fill="#f472b6" font-size="14" font-weight="800">MID-SERIES</text>
+    <text x="368" y="204" fill="#f8fafc" font-size="19" font-weight="800">My Dress-Up Darling</text>
+    <text x="368" y="242" fill="#cbd5e1" font-size="15">Hobby &amp; cosplay craft</text>
+    <text x="368" y="272" fill="#94a3b8" font-size="14">15 Volumes (Mar 2025)</text>
+    <text x="368" y="316" fill="#f9a8d4" font-size="13" font-weight="700">COMPLETED</text>
+
+    <!-- Kaguya-sama -->
+    <rect x="496" y="128" width="208" height="222" rx="14" fill="#181429" stroke="#a855f7" stroke-width="2.5"/>
+    <text x="600" y="166" fill="#c084fc" font-size="14" font-weight="800">LATE PAYOFF</text>
+    <text x="600" y="206" fill="#f8fafc" font-size="21" font-weight="800">Kaguya-sama</text>
+    <text x="600" y="242" fill="#cbd5e1" font-size="15">Psychological comedy</text>
+    <text x="600" y="272" fill="#94a3b8" font-size="14">Deep character arcs</text>
+    <text x="600" y="316" fill="#d8b4fe" font-size="13" font-weight="700">COMPLETED</text>
+
+    <!-- Nisekoi -->
+    <rect x="724" y="128" width="208" height="222" rx="14" fill="#181429" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="828" y="166" fill="#38bdf8" font-size="14" font-weight="800">CLASSIC HAREM</text>
+    <text x="828" y="206" fill="#f8fafc" font-size="22" font-weight="800">Nisekoi</text>
+    <text x="828" y="242" fill="#cbd5e1" font-size="15">Fake-dating trope</text>
+    <text x="828" y="272" fill="#94a3b8" font-size="14">Expressive classic art</text>
+    <text x="828" y="316" fill="#7dd3fc" font-size="13" font-weight="700">COMPLETED</text>
+
+    <!-- We Never Learn -->
+    <rect x="952" y="128" width="220" height="222" rx="14" fill="#181429" stroke="#f59e0b" stroke-width="2.5"/>
+    <text x="1062" y="166" fill="#fbbf24" font-size="14" font-weight="800">MULTIPLE ENDINGS</text>
+    <text x="1062" y="206" fill="#f8fafc" font-size="20" font-weight="800">We Never Learn</text>
+    <text x="1062" y="242" fill="#cbd5e1" font-size="15">Tutoring harem</text>
+    <text x="1062" y="272" fill="#94a3b8" font-size="14">Pick-your-route finale</text>
+    <text x="1062" y="316" fill="#fde68a" font-size="13" font-weight="700">COMPLETED</text>
+  </g>
+
+  <text x="600" y="396" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">Fastest relationship start: Horimiya • Deepest comedic payoff: Kaguya-sama: Love Is War</text>
+</svg>

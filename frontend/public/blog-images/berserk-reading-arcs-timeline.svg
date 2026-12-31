@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480">
+  <defs>
+    <linearGradient id="mbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0b14"/>
+      <stop offset="100%" stop-color="#1a1430"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="480" rx="16" fill="url(#mbg)" stroke="#2d2645" stroke-width="2"/>
+  <text x="600" y="58" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="29" font-weight="800">Berserk Story Arcs &amp; Volume Breakdown Timeline</text>
+  <text x="600" y="92" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="17">Miura&apos;s chapters conclude in Volume 41 (Ep. 364) • Kouji Mori &amp; Studio Gaga continue from Ep. 365 (Vol. 42+)</text>
+
+  <line x1="90" y1="255" x2="1110" y2="255" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="28" y="128" width="206" height="104" rx="12" fill="#181429" stroke="#38bdf8" stroke-width="2"/>
+    <text x="131" y="164" fill="#38bdf8" font-size="18" font-weight="800">Black Swordsman</text>
+    <text x="131" y="192" fill="#e2e8f0" font-size="15">Vol. 1–3</text>
+    <text x="131" y="216" fill="#94a3b8" font-size="13">Present Timeline Setup</text>
+    <circle cx="131" cy="255" r="8" fill="#38bdf8"/>
+
+    <rect x="260" y="278" width="206" height="104" rx="12" fill="#181429" stroke="#f59e0b" stroke-width="2"/>
+    <text x="363" y="314" fill="#fbbf24" font-size="18" font-weight="800">Golden Age</text>
+    <text x="363" y="342" fill="#e2e8f0" font-size="15">Vol. 3–14</text>
+    <text x="363" y="366" fill="#94a3b8" font-size="13">Backstory &amp; The Eclipse</text>
+    <circle cx="363" cy="255" r="8" fill="#f59e0b"/>
+
+    <rect x="492" y="128" width="206" height="104" rx="12" fill="#181429" stroke="#a855f7" stroke-width="2"/>
+    <text x="595" y="164" fill="#c084fc" font-size="18" font-weight="800">Conviction</text>
+    <text x="595" y="192" fill="#e2e8f0" font-size="15">Vol. 14–22</text>
+    <text x="595" y="216" fill="#94a3b8" font-size="13">Tower of Conviction</text>
+    <circle cx="595" cy="255" r="8" fill="#a855f7"/>
+
+    <rect x="724" y="278" width="212" height="104" rx="12" fill="#181429" stroke="#34d399" stroke-width="2"/>
+    <text x="830" y="314" fill="#34d399" font-size="18" font-weight="800">Millennium Falcon</text>
+    <text x="830" y="342" fill="#e2e8f0" font-size="15">Vol. 22–34</text>
+    <text x="830" y="366" fill="#94a3b8" font-size="13">Berserker Armor &amp; War</text>
+    <circle cx="830" cy="255" r="8" fill="#34d399"/>
+
+    <rect x="954" y="128" width="222" height="104" rx="12" fill="#231942" stroke="#f43f5e" stroke-width="3"/>
+    <text x="1065" y="162" fill="#fb7185" font-size="17" font-weight="800">Fantasia &amp; Eastern Exile</text>
+    <text x="1065" y="190" fill="#f8fafc" font-size="15" font-weight="700">Vol. 35–41+ / Vol. 42+</text>
+    <text x="1065" y="214" fill="#fecdd3" font-size="13">Ep. 365+ Continuation</text>
+    <circle cx="1065" cy="255" r="10" fill="#f43f5e" stroke="#f8fafc" stroke-width="2"/>
+  </g>
+
+  <text x="600" y="438" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">Start at Volume 1 • Read through Volume 14 (Golden Age) to experience Berserk&apos;s defining tragedy</text>
+</svg>

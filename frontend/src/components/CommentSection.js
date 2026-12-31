@@ -23,7 +23,14 @@ function timeAgo(d) {
  * Reads/writes /api/comments. Posting requires auth; the section prompts a
  * guest to sign in via the existing sheet.
  */
-export default function CommentSection({ mangaId, articleId, active = true, initialReview = null }) {
+export default function CommentSection({
+  mangaId,
+  articleId,
+  active = true,
+  initialReview = null,
+  heading = "Discussion",
+  placeholder = "Share your thoughts…",
+}) {
   const { isLoggedIn, user, setSigninSheetOpen } = useApp();
   const isMod = user?.role === "EDITOR" || user?.role === "ADMIN";
 
@@ -171,38 +178,36 @@ export default function CommentSection({ mangaId, articleId, active = true, init
   return (
     <section className="cmt-section" aria-label="Discussion">
       <h3 className="cmt-title">
-        Discussion <span className="cmt-count">({displayTotal})</span>
+        {heading} <span className="cmt-count">({displayTotal})</span>
       </h3>
 
-      {isLoggedIn ? (
-        <div className="cmt-new">
-          <textarea
-            className="cmt-input"
-            rows={3}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder="Share your thoughts…"
-            maxLength={4000}
-          />
-          {error && <p className="cmt-error">{error}</p>}
-          <div className="cmt-form-actions">
-            <button
-              className="btn btn-p cmt-post"
-              disabled={posting || !body.trim()}
-              onClick={() => post(body, null)}
-            >
-              {posting ? "Posting…" : "Post comment"}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="cmt-signin">
-          <span>Sign in to join the discussion.</span>
-          <button className="btn btn-p" onClick={() => setSigninSheetOpen(true)}>
-            Sign in
+      <div className="cmt-new">
+        <textarea
+          className="cmt-input"
+          rows={3}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder={placeholder}
+          maxLength={4000}
+        />
+        {error && <p className="cmt-error">{error}</p>}
+        <div className="cmt-form-actions" style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+          {!isLoggedIn ? (
+            <span style={{ fontSize: "12px", color: "var(--text3)" }}>
+              Sign in to publish — your draft stays here.
+            </span>
+          ) : (
+            <span />
+          )}
+          <button
+            className="btn btn-p cmt-post"
+            disabled={posting || (isLoggedIn && !body.trim())}
+            onClick={() => (isLoggedIn ? post(body, null) : setSigninSheetOpen(true))}
+          >
+            {isLoggedIn ? (posting ? "Posting…" : "Post comment") : body.trim() ? "Sign in & Post" : "Sign in to comment"}
           </button>
         </div>
-      )}
+      </div>
 
       {loading ? (
         <p className="cmt-empty">Loading discussion…</p>

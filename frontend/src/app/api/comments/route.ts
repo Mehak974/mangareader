@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (user.banned) return jsonError("Your account cannot post comments.", 403);
 
   // Spam guard: max 8 comments per user per 5 minutes.
-  const recent = await recentCommentCount(user.id, 300);
+  const recent = await recentCommentCount(user.id, 5 * 60 * 1000);
   if (recent >= 8) return jsonError("You're commenting too fast. Try again shortly.", 429);
 
   let body: unknown;

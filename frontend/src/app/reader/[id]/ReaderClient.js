@@ -28,6 +28,7 @@ import { isExplicitNSFW } from "@/utils/anilist";
 import { readDetail } from "@/utils/detailCache";
 
 const AAdsBanner = dynamic(() => import("@/components/AAdsBanner"), { ssr: false });
+const CommentSection = dynamic(() => import("@/components/CommentSection"), { ssr: false });
 
 /**
  * Exactly one 300x250 slot per chapter, after the 3rd page image:
@@ -104,6 +105,12 @@ function ReaderContent({ params, isSeriesRoute = false }) {
   const mangaId = chapterContext.mangaId;
   const cover = chapterContext.cover;
   const romaji = chapterContext.romaji;
+  const commentMangaId = String(mangaId || paramTitleSlug || slugify(title || "")).trim().slice(0, 64);
+  const [reachedEnd, setReachedEnd] = useState(false);
+
+  useEffect(() => {
+    setReachedEnd(false);
+  }, [id]);
 
   const buildChapterHref = (chNum, chUrl = "", chSource = source) => {
     const slug = paramTitleSlug || slugify(title || "manga");
@@ -766,6 +773,7 @@ function ReaderContent({ params, isSeriesRoute = false }) {
         if (entries[0].isIntersecting) {
           if (mangaId) markChapterRead(mangaId, parseInt(id) || 1);
           setShowNav(true);
+          setReachedEnd(true);
         }
       },
       { rootMargin: "0px", threshold: 0 }
@@ -1508,6 +1516,17 @@ function ReaderContent({ params, isSeriesRoute = false }) {
                   : "Next Chapter →"}
               </button>
             </div>
+
+            {commentMangaId && (
+              <div style={{ width: "100%", maxWidth: "760px", margin: "24px auto 8px", padding: "0 16px", textAlign: "left", boxSizing: "border-box" }}>
+                <CommentSection
+                  mangaId={commentMangaId}
+                  active={reachedEnd}
+                  heading={`Chapter ${id} Discussion`}
+                  placeholder={`What did you think of Chapter ${id}? Share your thoughts…`}
+                />
+              </div>
+            )}
 
             {/* SISTER DOMAIN TRAFFIC MIRROR BANNER */}
             <div
