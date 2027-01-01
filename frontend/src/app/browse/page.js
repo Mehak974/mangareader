@@ -11,18 +11,25 @@ export const metadata = buildMetadata({
 });
 
 function buildFetchVariables(params) {
-  const sortParam = params?.sort;
+  const sortParam = String(params?.sort || "").toLowerCase();
   let activeSort = ["TRENDING_DESC", "POPULARITY_DESC"];
   if (sortParam === "latest") activeSort = ["ID_DESC"];
-  else if (sortParam === "completed") activeSort = ["SCORE_DESC", "POPULARITY_DESC"];
+  else if (sortParam === "completed" || sortParam === "top" || sortParam === "top-rated") activeSort = ["SCORE_DESC", "POPULARITY_DESC"];
+  else if (sortParam === "az" || sortParam === "a-z") activeSort = ["TITLE_ROMAJI"];
+
+  const statusParam = String(params?.status || "").toLowerCase();
+  let activeStatus = undefined;
+  if (statusParam === "ongoing" || statusParam === "releasing") activeStatus = "RELEASING";
+  else if (statusParam === "completed" || statusParam === "finished") activeStatus = "FINISHED";
 
   const q = params?.q || "";
   const genreParam = params?.genre || "All";
+  const parsedPage = Math.max(1, Math.min(500, parseInt(params?.page || "1", 10) || 1));
 
   const fetchVariables = {
-    page: 1,
+    page: parsedPage,
     perPage: 36,
-    status: undefined,
+    status: activeStatus,
   };
   if (!q) {
     fetchVariables.sort = activeSort;

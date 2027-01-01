@@ -2,6 +2,7 @@
 
 import React, { use, useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, useSearchParams, usePathname, notFound } from "next/navigation";
 import { isBlockedManga } from "@/lib/dmcaBlacklist";
 import { useApp } from "@/context/AppContext";
@@ -151,7 +152,7 @@ const getCandidateTitles = (mangaObj) => {
   ].filter((t, i, arr) => t && arr.indexOf(t) === i);
 };
 
-export default function MangaDetail({ params, initialManga = null, initialChapters = [], initialSourceId = "" }) {
+export default function MangaDetail({ params, initialManga = null, initialChapters = [], initialSourceId = "", initialMeshLinks = [] }) {
   const router = useRouter();
   const pathname = usePathname();
   const { title: titleSlug } = use(params);
@@ -1698,6 +1699,42 @@ export default function MangaDetail({ params, initialManga = null, initialChapte
             )}
           </div>
         </section>
+
+        {Array.isArray(initialMeshLinks) && initialMeshLinks.length > 0 && (
+          <nav
+            aria-label="Explore More Series"
+            style={{
+              marginTop: "18px",
+              padding: "16px 20px",
+              borderRadius: "12px",
+              background: "var(--surface, rgba(255, 255, 255, 0.025))",
+              border: "1px solid var(--border, rgba(255, 255, 255, 0.06))",
+            }}
+          >
+            <h3 style={{ fontSize: "13px", fontWeight: 600, color: "var(--text, #f4f4f5)", marginBottom: "10px", letterSpacing: "0.02em" }}>
+              Explore More Series
+            </h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {initialMeshLinks.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/manga/${item.slug}`}
+                  style={{
+                    fontSize: "12.5px",
+                    padding: "6px 12px",
+                    borderRadius: "999px",
+                    background: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid var(--border, rgba(255, 255, 255, 0.08))",
+                    color: "var(--text2, #d4d4d8)",
+                    textDecoration: "none",
+                  }}
+                >
+                  {item.title}
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
 
       <Footer />
     </div>

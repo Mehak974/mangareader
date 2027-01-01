@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { getMangaList, isExplicitNSFW } from "@/utils/anilist";
@@ -43,9 +44,11 @@ export default function BrowseContent({ initialData, initialParams }) {
   const applyNsfwFilter = (list) => list;
 
   const [sort, setSort] = useState(() => {
-    const p = initialParams?.sort;
+    const p = String(initialParams?.sort || "").toLowerCase();
     if (p === "latest") return "New Releases";
     if (p === "completed") return "Completed";
+    if (p === "top" || p === "top-rated" || p === "score_desc") return "Top Rated";
+    if (p === "az" || p === "a-z") return "A–Z";
     return "Trending";
   });
   const [status, setStatus] = useState(() => {
@@ -61,7 +64,7 @@ export default function BrowseContent({ initialData, initialParams }) {
   const [country, setCountry] = useState(() => searchParams?.get("country") || searchParams?.get("countryOfOrigin") || initialParams?.country || "All");
 
   const [page, setPage] = useState(() => {
-    const pInUrl = parseInt(searchParams?.get("page") || "1", 10);
+    const pInUrl = parseInt(searchParams?.get("page") || initialParams?.page || "1", 10);
     return pInUrl > 0 ? pInUrl : 1;
   });
   const [mangaList, setMangaList] = useState(initialData?.media || []);
@@ -75,6 +78,23 @@ export default function BrowseContent({ initialData, initialParams }) {
   const isInitialRender = useRef(true);
 
   const lastSyncedQsRef = useRef(searchParams.toString());
+
+  const buildBrowseHref = (targetPage) => {
+    const p = new URLSearchParams();
+    if (activeGenre && activeGenre !== "All") p.set("genre", activeGenre);
+    if (country && country !== "All") p.set("country", country);
+    if (status && status !== "All Statuses") p.set("status", status.toLowerCase());
+    if (sort === "New Releases") p.set("sort", "latest");
+    else if (sort === "Top Rated") p.set("sort", "top");
+    else if (sort === "A–Z") p.set("sort", "az");
+    else if (sort === "Completed") p.set("sort", "completed");
+    if (year && year !== "All") p.set("year", year);
+    if (rating && rating !== "All") p.set("rating", rating);
+    if (searchQuery && searchQuery.trim()) p.set("q", searchQuery.trim());
+    if (targetPage > 1) p.set("page", String(targetPage));
+    const qs = p.toString();
+    return qs ? `/browse?${qs}` : "/browse";
+  };
 
   const changePage = (newPage) => {
     const targetPage = Math.max(1, newPage);
@@ -168,7 +188,7 @@ export default function BrowseContent({ initialData, initialParams }) {
     }
 
     let activeSort = ["TRENDING_DESC", "POPULARITY_DESC"];
-    if (sort === "Top Rated") activeSort = ["SCORE_DESC", "POPULARITY_DESC"];
+    if (sort === "Top Rated" || sort === "Completed") activeSort = ["SCORE_DESC", "POPULARITY_DESC"];
     else if (sort === "New Releases") activeSort = ["ID_DESC"];
     else if (sort === "A–Z") activeSort = ["TITLE_ROMAJI"];
 
@@ -387,17 +407,34 @@ export default function BrowseContent({ initialData, initialParams }) {
 
             {/* Pagination Controls */}
             {pageInfo.lastPage > 1 && (
-              <div className="ch-pagination" style={{ marginTop: "32px", justifyContent: "center" }}>
-                <button
-                  className="pg-btn"
-                  onClick={() => changePage(Math.max(1, page - 1))}
-                  disabled={page === 1}
-                  aria-label="Previous page"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                    <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                </button>
+              <nav className="ch-pagination" aria-label="Pagination" style={{ marginTop: "32px", justifyContent: "center" }}>
+                {page > 1 ? (
+                  <Link
+                    href={buildBrowseHref(page - 1)}
+                    className="pg-btn"
+                    rel="prev"
+                    aria-label="Previous page"
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      changePage(page - 1);
+                    }}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </Link>
+                ) : (
+                  <button
+                    className="pg-btn"
+                    disabled
+                    aria-label="Previous page"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                )}
 
                 {buildPageRange(page, pageInfo.lastPage).map((pg, idx) => {
                   if (pg === "...") {
@@ -408,30 +445,53 @@ export default function BrowseContent({ initialData, initialParams }) {
                     );
                   }
                   return (
-                    <button
+                    <Link
                       key={idx}
+                      href={buildBrowseHref(pg)}
                       className={`pg-btn ${pg === page ? "active" : ""}`}
-                      onClick={() => changePage(pg)}
+                      aria-current={pg === page ? "page" : undefined}
+                      style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        changePage(pg);
+                      }}
                     >
                       {pg}
-                    </button>
+                    </Link>
                   );
                 })}
 
-                <button
-                  className="pg-btn"
-                  onClick={() => changePage(Math.min(pageInfo.lastPage, page + 1))}
-                  disabled={page === pageInfo.lastPage}
-                  aria-label="Next page"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                </button>
+                {page < pageInfo.lastPage ? (
+                  <Link
+                    href={buildBrowseHref(page + 1)}
+                    className="pg-btn"
+                    rel="next"
+                    aria-label="Next page"
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      changePage(page + 1);
+                    }}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </Link>
+                ) : (
+                  <button
+                    className="pg-btn"
+                    disabled
+                    aria-label="Next page"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                      <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                )}
                 <span className="pg-info">
                   Page {page}/{pageInfo.lastPage}
                 </span>
-              </div>
+              </nav>
             )}
           </>
         ) : (

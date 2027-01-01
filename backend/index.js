@@ -227,11 +227,14 @@ async function setCached(key, data, ttlSeconds = 86400) {
 // client's legitimate burst while still capping a single IP.
 app.post('/api/anilist', rateLimit(60000, 600), async (req, res) => {
   try {
-    const cacheKey = crypto.createHash('md5').update(JSON.stringify(req.body)).digest('hex');
+    const isTrending = JSON.stringify(req.body?.variables?.sort || '').includes('TRENDING');
+    const ttl = isTrending ? 60 * 30 : cache.TTL.anilist_meta_search;
+    const bucket = isTrending ? Math.floor(Date.now() / (ttl * 1000)) : 0;
+    const cacheKey = crypto.createHash('md5').update(isTrending ? `${bucket}:${JSON.stringify(req.body)}` : JSON.stringify(req.body)).digest('hex');
     const result = await cache.getOrFetch(
       'anilist_proxy',
       cacheKey,
-      cache.TTL.anilist_meta_search,
+      ttl,
       async () => {
         const query = req.body.query;
         const variables = req.body.variables || {};

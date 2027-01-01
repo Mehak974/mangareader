@@ -52,12 +52,7 @@ async function fetchAnilistInner(query, variables, retries = 2, delay = 1000) {
   if (backendProxyBroken && (Date.now() - lastProxyCheck) < 60000) {
     // In browser, skip entirely — client-side getMangaList routes through /api/manga/browse
     if (typeof window !== "undefined") return null;
-    const directData = await fetchDirectAnilist(query, variables);
-    if (directData) {
-      backendProxyBroken = false;
-      return directData;
-    }
-    return null;
+    return await fetchDirectAnilist(query, variables);
   }
 
   for (let i = 0; i < retries; i++) {
@@ -78,17 +73,14 @@ async function fetchAnilistInner(query, variables, retries = 2, delay = 1000) {
       if (res.status === 403) {
         backendProxyBroken = true;
         lastProxyCheck = Date.now();
-        return null;
+        return await fetchDirectAnilist(query, variables);
       }
 
       if (res.status === 429) {
         backendProxyBroken = true;
         lastProxyCheck = Date.now();
         const directData = await fetchDirectAnilist(query, variables);
-        if (directData) {
-          backendProxyBroken = false;
-          return directData;
-        }
+        if (directData) return directData;
 
         if (i === retries - 1) {
           console.warn("AniList rate limited — giving up until the limit resets.");
@@ -102,10 +94,7 @@ async function fetchAnilistInner(query, variables, retries = 2, delay = 1000) {
         backendProxyBroken = true;
         lastProxyCheck = Date.now();
         const directData = await fetchDirectAnilist(query, variables);
-        if (directData) {
-          backendProxyBroken = false;
-          return directData;
-        }
+        if (directData) return directData;
 
         const text = await res.text();
         throw new Error(`Anilist API failure: ${res.status} - ${text}`);
@@ -117,6 +106,8 @@ async function fetchAnilistInner(query, variables, retries = 2, delay = 1000) {
     } catch (err) {
       backendProxyBroken = true;
       lastProxyCheck = Date.now();
+      const directData = await fetchDirectAnilist(query, variables);
+      if (directData) return directData;
       return null;
     }
   }
@@ -445,6 +436,8 @@ export async function getMangaList(variables = {}) {
     const cleanVariables = { ...variables };
     if (cleanVariables.search && String(cleanVariables.search).trim()) {
       delete cleanVariables.sort;
+    } else if (Array.isArray(cleanVariables.sort) && !cleanVariables.sort.some((s) => s === "ID_DESC" || s === "ID")) {
+      cleanVariables.sort = [...cleanVariables.sort, "ID_DESC"];
     }
     let data = await fetchAnilist(MANGA_QUERY, cleanVariables, 2, 1000);
     if (!data?.Page?.media?.length && cleanVariables.search) {

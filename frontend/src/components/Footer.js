@@ -30,6 +30,7 @@ export default function Footer() {
           <Link href="/browse?sort=trending">Trending</Link>
           <Link href="/browse?sort=latest">New Releases</Link>
           <Link href="/browse?sort=completed">Completed Series</Link>
+          <Link href="/blog">Guides &amp; Blog</Link>
         </div>
         <div>
           <h2>Account</h2>

@@ -336,6 +336,19 @@ return () => document.removeEventListener("keydown", handleKeyDown);
 
         {/* RIGHT ACTION BUTTONS */}
         <div className="nav-right">
+          <Link
+            href="/blog"
+            style={{
+              fontSize: "13px",
+              fontWeight: 600,
+              color: pathname?.startsWith("/blog") ? "var(--accent)" : "var(--text2)",
+              padding: "6px 10px",
+              borderRadius: "8px",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Guides
+          </Link>
           <button
             className="icon-btn"
             id="theme-btn"

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/context/AppContext";
 import { COVER_GRADS, abbr } from "@/data/mockData";
@@ -34,10 +35,19 @@ const MangaCard = React.memo(function MangaCard({ manga, index, priority = false
   const bookmarked = isBookmarked(manga.id);
   const bg = COVER_GRADS[index % COVER_GRADS.length];
   const isChinese = manga.country === 'CN' || manga.countryOfOrigin === 'CN' || manga.g === 'Manhua';
+  const title = manga.t || manga.title || "";
   const isProtected = !!manga.forceSeries;
-  const handleCardClick = () => {
+  const href = getMangaHref(title, manga.cover, isProtected);
+  const isCrawlable =
+    !isHidden &&
+    !shouldBlur &&
+    !isProtected &&
+    href.startsWith("/manga/") &&
+    !href.startsWith("/manga/series/");
+  const handleCardClick = (e) => {
+    if (e?.target?.closest?.("a, button")) return;
     if (!isHidden && !shouldBlur) {
-      router.push(getMangaHref(manga.t || manga.title, manga.cover, isProtected));
+      router.push(href);
     }
   };
   const imageUrl = proxyImage(manga.cover || null, 120);
@@ -53,15 +63,19 @@ const MangaCard = React.memo(function MangaCard({ manga, index, priority = false
     <div
       className={`m-card ${isHidden ? "genre-hidden" : ""} ${isRead ? "read" : ""}`}
       onClick={handleCardClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleCardClick();
-        }
-      }}
-      aria-label={`Go to ${manga.t}`}
+      {...(!isCrawlable
+        ? {
+            role: "button",
+            tabIndex: 0,
+            onKeyDown: (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleCardClick(e);
+              }
+            },
+            "aria-label": `Go to ${title}`,
+          }
+        : {})}
     >
       <div className="m-cover" style={coverStyle}>
         {imageUrl && (
@@ -78,6 +92,15 @@ const MangaCard = React.memo(function MangaCard({ manga, index, priority = false
           />
         )}
         <div className="m-shimmer" />
+        {isCrawlable && (
+          <Link
+            href={href}
+            prefetch={false}
+            aria-hidden="true"
+            tabIndex={-1}
+            style={{ position: "absolute", inset: 0, zIndex: 1 }}
+          />
+        )}
         {manga.hot && <div className="m-hot">HOT</div>}
         {manga.latest_source && <div className="m-source-badge">{manga.latest_source}</div>}
         <div className="m-rating">★{Number(manga.rating || 4.5).toFixed(1)}</div>
@@ -182,7 +205,18 @@ const MangaCard = React.memo(function MangaCard({ manga, index, priority = false
 
         {!manga.cover && <span style={{ position: "relative", zIndex: 1 }}>{abbr(manga.t || manga.title)}</span>}
       </div>
-      <div className="m-title">{manga.t || manga.title}</div>
+      {isCrawlable ? (
+        <Link
+          href={href}
+          prefetch={false}
+          className="m-title"
+          style={{ display: "block" }}
+        >
+          {title}
+        </Link>
+      ) : (
+        <div className="m-title">{title}</div>
+      )}
       <div className="m-meta">
         <span className={`m-dot ${manga.ongoing === false ? "done" : ""}`} />
         <span>

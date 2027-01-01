@@ -51,7 +51,7 @@ export default async function Blog({ searchParams }) {
   
   const activeTab = BLOG_TABS.find(t => t.id === tabId) || BLOG_TABS[0];
   
-  const queryOpts = { take: 24 };
+  const queryOpts = { take: 150, onlyFixed: true };
   if (activeTab.slugs) {
     queryOpts.categorySlugs = activeTab.slugs;
   }

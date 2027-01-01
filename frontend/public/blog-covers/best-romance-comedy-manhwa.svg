@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0b14"/>
+      <stop offset="50%" stop-color="#1a1430"/>
+      <stop offset="100%" stop-color="#0b0914"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="260" cy="220" r="240" fill="#f472b6" opacity="0.14"/>
+  <circle cx="940" cy="390" r="250" fill="#38bdf8" opacity="0.14"/>
+  <circle cx="600" cy="140" r="180" fill="#f59e0b" opacity="0.08"/>
+
+  <text x="600" y="94" text-anchor="middle" fill="#f472b6" font-family="system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="4">ROM-COM MANHWA GUIDE</text>
+
+  <g transform="translate(110, 130)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="305" height="305" rx="14" fill="#181429" stroke="#f472b6" stroke-width="2.5"/>
+    <text x="152" y="84" fill="#f472b6" font-size="18" font-weight="800">HIGH SCHOOL &amp; TRIANGLES</text>
+    <text x="152" y="148" fill="#e2e8f0" font-size="18">True Beauty</text>
+    <text x="152" y="182" fill="#e2e8f0" font-size="18">I Love Yoo</text>
+    <text x="152" y="236" fill="#94a3b8" font-size="16">Makeup Secrets &amp; Deadpan Wit</text>
+
+    <rect x="337" y="0" width="305" height="305" rx="14" fill="#181429" stroke="#38bdf8" stroke-width="2.5"/>
+    <text x="489" y="84" fill="#38bdf8" font-size="19" font-weight="800">CAMPUS &amp; DRAMA</text>
+    <text x="489" y="148" fill="#e2e8f0" font-size="18">Cheese in the Trap</text>
+    <text x="489" y="182" fill="#e2e8f0" font-size="18">Gangnam Beauty</text>
+    <text x="489" y="236" fill="#94a3b8" font-size="16">University Tension &amp; Self-Worth</text>
+
+    <rect x="674" y="0" width="305" height="305" rx="14" fill="#181429" stroke="#f59e0b" stroke-width="2.5"/>
+    <text x="826" y="84" fill="#fbbf24" font-size="18" font-weight="800">POST-COLLEGE &amp; GAMING</text>
+    <text x="826" y="148" fill="#e2e8f0" font-size="18">Let's Play (OEL)</text>
+    <text x="826" y="182" fill="#fbbf24" font-size="16" font-weight="700">Hiatus • Independent Print</text>
+    <text x="826" y="236" fill="#94a3b8" font-size="16">Indie Dev &amp; Slow-Burn Laughs</text>
+  </g>
+
+  <text x="600" y="518" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="34" font-weight="800">Best Romance Comedy Manhwa</text>
+  <text x="600" y="562" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="20" font-weight="500">Full-Color Webtoon Rom-Coms Ranked by Setting &amp; Pace</text>
+</svg>

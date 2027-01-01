@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation";
-import { getMangaServerData } from "@/lib/mangaServer";
+import { getMangaServerData, getCatalogMeshLinks } from "@/lib/mangaServer";
 import MangaDetailClient from "./MangaDetailClient";
 
 export const revalidate = 86400;
 
 export default async function MangaDetailPage({ params }) {
   const { title: titleSlug } = await params;
-  const serverData = await getMangaServerData(titleSlug);
+  const [serverData, meshLinks] = await Promise.all([
+    getMangaServerData(titleSlug),
+    getCatalogMeshLinks(titleSlug),
+  ]);
 
   if (!serverData) {
     notFound();
@@ -36,6 +39,7 @@ export default async function MangaDetailPage({ params }) {
       initialManga={initialManga}
       initialChapters={serverData?.initialChapters || []}
       initialSourceId={serverData?.initialSourceId || ""}
+      initialMeshLinks={meshLinks}
     />
   );
 }

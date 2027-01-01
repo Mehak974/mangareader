@@ -80,9 +80,10 @@ async function queryPublishedArticles(opts?: {
   categorySlugs?: string[];
   take?: number;
   skip?: number;
+  onlyFixed?: boolean;
 }) {
   const where: Prisma.ArticleWhereInput = {
-    status: { in: ["PUBLISHED", "PUBLISHED_FIXED"] },
+    status: opts?.onlyFixed ? "PUBLISHED_FIXED" : { in: ["PUBLISHED", "PUBLISHED_FIXED"] },
     publishedAt: { lte: new Date() },
     ...(opts?.contentType ? { contentType: opts.contentType } : {}),
     ...(opts?.categorySlug ? { category: { slug: opts.categorySlug } } : {}),
@@ -92,7 +93,7 @@ async function queryPublishedArticles(opts?: {
     prisma.article.findMany({
       where,
       select: ARTICLE_CARD_SELECT,
-      orderBy: { publishedAt: "desc" },
+      orderBy: opts?.onlyFixed ? [{ updatedAt: "desc" }, { publishedAt: "desc" }] : { publishedAt: "desc" },
       take: opts?.take ?? 24,
       skip: opts?.skip ?? 0,
     }),
@@ -108,6 +109,7 @@ export const listPublishedArticles = cache(async function listPublishedArticles(
   categorySlugs?: string[];
   take?: number;
   skip?: number;
+  onlyFixed?: boolean;
 }) {
   const key = JSON.stringify({
     contentType: opts?.contentType ?? null,
@@ -115,6 +117,7 @@ export const listPublishedArticles = cache(async function listPublishedArticles(
     categorySlugs: opts?.categorySlugs ? [...opts.categorySlugs].sort() : null,
     take: opts?.take ?? 24,
     skip: opts?.skip ?? 0,
+    onlyFixed: !!opts?.onlyFixed,
   });
   const cached = BLOG_LIST_CACHE.get(key);
   if (cached) return cached;
