@@ -48,9 +48,12 @@ export default function Footer() {
       <div className="footer-bottom">
         <span>© 2026 {brand.name}.</span>
         <span className="footer-bottom-links">
+          <Link href="/about">About</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/faq">FAQ</Link>
+          <Link href="/cookies">Cookies</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <Link href="/about?tab=contact">Contact</Link>
           <Link href="/messages">Messages</Link>
           <button
             onClick={() => {

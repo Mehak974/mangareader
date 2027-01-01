@@ -2,39 +2,67 @@
 import { useState, useEffect } from "react";
 import { track } from "@vercel/analytics";
 
+const DISMISS_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+
 export default function PWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [show, setShow] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
-    // Don't show if already installed or dismissed recently
-    const dismissed = localStorage.getItem("pwa_dismissed");
-    if (dismissed && Date.now() - parseInt(dismissed) < 7 * 24 * 60 * 60 * 1000) return;
+    if (typeof window === "undefined") return;
 
-    if (typeof window !== "undefined" && window.__deferredInstallPrompt) {
+    // Don't show if already running as installed PWA
+    const isStandalone =
+      window.matchMedia?.("(display-mode: standalone)")?.matches ||
+      window.navigator?.standalone === true;
+    if (isStandalone || localStorage.getItem("pwa_installed") === "1") return;
+
+    // Don't show if dismissed recently
+    const dismissed = localStorage.getItem("pwa_dismissed");
+    if (dismissed && Date.now() - parseInt(dismissed, 10) < DISMISS_TTL_MS) return;
+
+    const ua = navigator.userAgent || "";
+    setIsIOS(/iphone|ipad|ipod/i.test(ua));
+
+    let promptSeen = false;
+    let fallbackTimer = null;
+
+    if (window.__deferredInstallPrompt) {
+      promptSeen = true;
       setDeferredPrompt(window.__deferredInstallPrompt);
       setTimeout(() => setShow(true), 2000);
     }
 
     const handler = (e) => {
       e.preventDefault();
+      promptSeen = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       const promptEvent = e.detail || e;
       setDeferredPrompt(promptEvent);
-      if (typeof window !== "undefined") window.__deferredInstallPrompt = promptEvent;
-      // Show after 3s instead of 30s so users actually see it
+      window.__deferredInstallPrompt = promptEvent;
       setTimeout(() => setShow(true), 3000);
     };
 
     const installedHandler = () => {
-      track('App Installed');
+      track("App Installed");
       localStorage.setItem("pwa_installed", "1");
+      setShow(false);
     };
 
     window.addEventListener("beforeinstallprompt", handler);
     window.addEventListener("pwa-prompt-available", handler);
     window.addEventListener("appinstalled", installedHandler);
-    
+
+    // Fallback for iOS Safari / Firefox / desktop browsers that don't emit beforeinstallprompt
+    if (!promptSeen) {
+      fallbackTimer = setTimeout(() => {
+        if (!promptSeen) setShow(true);
+      }, 4000);
+    }
+
     return () => {
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       window.removeEventListener("beforeinstallprompt", handler);
       window.removeEventListener("pwa-prompt-available", handler);
       window.removeEventListener("appinstalled", installedHandler);
@@ -55,48 +83,109 @@ export default function PWAInstall() {
     localStorage.setItem("pwa_dismissed", String(Date.now()));
   };
 
-  if (!show || !deferredPrompt) return null;
+  if (!show) return null;
+
+  const isInstallable = Boolean(deferredPrompt);
+  const title = isInstallable ? "Add to Home Screen" : "Save MangaReader";
+  const subtitle = isInstallable
+    ? "Install MangaReader so you never lose your library if search results change."
+    : isIOS
+      ? "Tap Share → Add to Home Screen so you never lose your library."
+      : "Bookmark this site (Ctrl+D / ⌘D) so you never lose your library if search changes.";
 
   return (
-    <div style={{
-      position: "fixed",
-      bottom: "20px", // moved up to avoid MobileNav
-      left: "10%",
-      transform: "translateX(-50%)",
-      background: "rgba(30, 30, 30, 0.9)",
-      backdropFilter: "blur(12px)",
-      border: "1px solid var(--border)",
-      borderRadius: "16px",
-      padding: "16px 20px",
-      display: "flex",
-      alignItems: "center",
-      gap: "16px",
-      boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
-      zIndex: 9999,
-      width: "90%",
-      maxWidth: "400px",
-      animation: "fadeUp 0.5s ease-out forwards"
-    }}>
-      <div style={{ background: "var(--primary)", padding: "12px", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "24px" }}>
-        📱
+    <div
+      role="dialog"
+      aria-label={title}
+      style={{
+        position: "fixed",
+        bottom: "76px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        background: "rgba(24, 20, 41, 0.96)",
+        backdropFilter: "blur(12px)",
+        border: "1px solid var(--border)",
+        borderRadius: "16px",
+        padding: "14px 18px",
+        display: "flex",
+        alignItems: "center",
+        gap: "14px",
+        boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+        zIndex: 9999,
+        width: "calc(100% - 24px)",
+        maxWidth: "420px",
+        animation: "fadeUp 0.5s ease-out forwards",
+      }}
+    >
+      <div
+        style={{
+          background: "var(--accent, #a855f7)",
+          padding: "10px 12px",
+          borderRadius: "12px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "22px",
+          flexShrink: 0,
+        }}
+      >
+        {isInstallable ? "📱" : "🔖"}
       </div>
-      <div style={{ flex: 1 }}>
-        <h4 style={{ margin: 0, fontSize: "1.1rem", color: "#fff", fontWeight: "bold" }}>Add to Home Screen</h4>
-        <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--text2)" }}>Install MangaReader for a faster, full-screen app experience.</p>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h4 style={{ margin: 0, fontSize: "0.98rem", color: "#fff", fontWeight: 700 }}>{title}</h4>
+        <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "var(--text2)", lineHeight: 1.35 }}>
+          {subtitle}
+        </p>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px", flexShrink: 0 }}>
-        <button
-          onClick={install}
-          style={{ background: "var(--primary)", color: "white", border: "none", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: "bold", fontSize: "0.9rem" }}
-        >
-          Install
-        </button>
-        <button
-          onClick={dismiss}
-          style={{ background: "transparent", color: "var(--text2)", border: "none", padding: "4px", cursor: "pointer", fontSize: "0.85rem" }}
-        >
-          Dismiss
-        </button>
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px", flexShrink: 0 }}>
+        {isInstallable ? (
+          <>
+            <button
+              onClick={install}
+              style={{
+                background: "var(--accent, #a855f7)",
+                color: "#fff",
+                border: "none",
+                padding: "7px 14px",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: 700,
+                fontSize: "0.85rem",
+              }}
+            >
+              Install
+            </button>
+            <button
+              onClick={dismiss}
+              style={{
+                background: "transparent",
+                color: "var(--text2)",
+                border: "none",
+                padding: "3px",
+                cursor: "pointer",
+                fontSize: "0.8rem",
+              }}
+            >
+              Dismiss
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={dismiss}
+            style={{
+              background: "var(--accent, #a855f7)",
+              color: "#fff",
+              border: "none",
+              padding: "7px 14px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: "0.85rem",
+            }}
+          >
+            Got it
+          </button>
+        )}
       </div>
     </div>
   );

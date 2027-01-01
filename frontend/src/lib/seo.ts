@@ -218,7 +218,16 @@ export function organizationSchema(domain?: string): JsonLdObject {
     "@type": "Organization",
     name: siteName,
     url: siteUrl,
-    logo: `${siteUrl}/icon.png`,
+    description: DEFAULT_DESCRIPTION,
+    logo: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/icon.png`,
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      url: `${siteUrl}/contact`,
+    },
   };
 }
 
@@ -446,7 +455,6 @@ export function mangaSchema(manga: MangaSchemaInput): JsonLdObject {
   }
   if (manga.status) {
     schema.creativeWorkStatus = manga.status;
-    schema.publicationStatus = manga.status;
   }
   if (manga.chapters) schema.numberOfPages = manga.chapters;
   if (manga.rating) {
