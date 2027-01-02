@@ -206,6 +206,7 @@ function purgeCurrentNetworkArtifacts() {
       'script[src*="recidemelian"]',
       'script[src*="epitaphzoner"]',
       'script[src*="purple-text"]',
+      'script[src*="difficultattention"]',
       'script[src*="untimely-promotion"]',
       'script[src*="quizzical-topic"]',
       'script[src*="elderly-craft"]',
@@ -244,9 +245,11 @@ function isCallerMatchingStage(networks: AdNetworkConfig[], targetStage: number,
     // Reject rogue Hilltop ghost timers trying to hijack Adsterra's slot
     if (
       urlStr.includes('purple-text') ||
+      urlStr.includes('difficultattention') ||
       urlStr.includes('untimely-promotion') ||
       urlStr.includes('quizzical-topic') ||
       stackStr.includes('purple-text') ||
+      stackStr.includes('difficultattention') ||
       stackStr.includes('untimely-promotion')
     ) {
       return false;

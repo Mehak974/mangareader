@@ -125,22 +125,48 @@ function AAdsBannerInner() {
   );
 }
 
-export default function AAdsBanner({ hideOnReader = false }: { hideOnReader?: boolean; style?: React.CSSProperties }) {
+export default function AAdsBanner({ hideOnReader = false, style }: { hideOnReader?: boolean; style?: React.CSSProperties }) {
   const pathname = usePathname();
   const adMode = useAdMode();
+  const [hostname, setHostname] = useState('');
+
+  useEffect(() => {
+    setHostname(window.location.hostname.toLowerCase());
+  }, []);
+
+  if (!hostname) return null;
+
+  const isExcludedRoute =
+    pathname === '/aads' || pathname?.startsWith('/aads/') ||
+    pathname === '/aads300' || pathname?.startsWith('/aads300/') ||
+    pathname === '/mangaread-300' || pathname?.startsWith('/mangaread-300/') ||
+    pathname === '/mangaread-sticky' || pathname?.startsWith('/mangaread-sticky/') ||
+    pathname === '/admin' || pathname?.startsWith('/admin/');
+  if (isExcludedRoute) return null;
 
   const isReaderPage = pathname?.startsWith('/reader/') || /^\/(?:manga\/series|manga|series)\/[^/]+\/[^/]+/.test(pathname || '');
   if (hideOnReader && isReaderPage) return null;
-  if (
-    pathname === '/aads300' || pathname?.startsWith('/aads300/') ||
-    pathname === '/mangaread-300' || pathname?.startsWith('/mangaread-300/') ||
-    pathname === '/mangaread-sticky' || pathname?.startsWith('/mangaread-sticky/')
-  ) return null;
+
+  const isSisterDomain =
+    hostname.includes('mangaread.pro') ||
+    hostname.includes('manireader.online') ||
+    hostname.includes('manireader.pro') ||
+    hostname.includes('mangafire.pro');
+
+  // Main domain (mangareader.pro / localhost): always render in-page 300x250 A-ADS
+  // (AAdsInline itself preserves PH/ID/MY CleverCore routing).
+  if (!isSisterDomain) {
+    return (
+      <div style={{ width: '100%', margin: '20px 0', display: 'flex', justifyContent: 'center', ...style }}>
+        <AAdsInline />
+      </div>
+    );
+  }
 
   if (adMode === 'inline') {
     if (isReaderPage) return null;
     return (
-      <div style={{ width: '100%', margin: '20px 0', display: 'flex', justifyContent: 'center' }}>
+      <div style={{ width: '100%', margin: '20px 0', display: 'flex', justifyContent: 'center', ...style }}>
         <AAdsInline />
       </div>
     );

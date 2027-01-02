@@ -106,6 +106,8 @@ export function middleware(request) {
   const adScriptOrigins = [
     'https://purple-text.com',
     'https://*.purple-text.com',
+    'https://www.difficultattention.com',
+    'https://*.difficultattention.com',
     'https://www.untimely-promotion.com',
     'https://*.untimely-promotion.com',
     'https://www.quizzical-topic.com',
@@ -141,9 +143,9 @@ export function middleware(request) {
 
   const cspHeader = `
     default-src 'self';
-    script-src 'self' 'unsafe-inline' https: ${adScriptOrigins.join(" ")}${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""};
-    script-src-elem 'self' 'unsafe-inline' https: ${adScriptOrigins.join(" ")}${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""};
-    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https: ${adScriptOrigins.join(" ")};
+    script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https: ${adScriptOrigins.join(" ")};
+    style-src 'self' 'unsafe-inline' https:;
     img-src 'self' blob: data: https: http:;
     media-src 'self' blob: data: https: http:;
     font-src 'self' data: https://fonts.gstatic.com https://vercel.live;
